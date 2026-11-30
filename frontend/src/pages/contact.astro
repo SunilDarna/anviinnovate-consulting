@@ -1,20 +1,76 @@
 ---
 import Base from "../layouts/Base.astro";
 ---
-<Base title="Contact — Anvi Innovate" description="Contact Anvi Innovate to hire on-demand AI/ML talent. Email hello@anviinnovate.com — we reply within one business day.">
-  <span class="pill">Contact</span>
-  <h1>Get in touch</h1>
-  <p class="muted" style="max-width:680px;">Looking to hire AI/ML talent? Tell us your role, volume, location and timeline and we'll come back with a plan — within one business day.</p>
+<Base title="Contact Us — Anvi Innovate" description="Contact Anvi Innovate for AegisGate AI Runtime Security, Forward Deployed AI Engineers, or Automation Systems. SSV's Emperia, Miyapur, Hyderabad 500090.">
+  <span class="pill">Contact Us</span>
+  <h1>Start with a 15-minute architecture walkthrough.</h1>
+  <p class="muted" style="max-width:680px;">
+    Whether you want to deploy AegisGate in your VPC, hire Forward Deployed AI Engineers, or license our automation systems, we reply within one business day.
+  </p>
 
-  <div class="card" style="max-width:620px; margin-top:24px;">
-    <h3 style="margin-top:0;">Request engineers</h3>
-    <p class="muted">Submit a short hiring request and we'll match trained, ready talent to your requirement.</p>
-    <a class="btn btn-primary" href="/clients">Submit a hiring request</a>
-    <p class="muted" style="font-size:14px; margin-bottom:0; margin-top:12px;">Or email <a href="mailto:hello@anviinnovate.com">hello@anviinnovate.com</a>.</p>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:24px; margin-top:24px; align-items:start;">
+    <div>
+      <div class="card">
+        <h3 style="margin-top:0;">Direct Contact</h3>
+        <p class="muted" style="margin:0 0 8px;">
+          <strong>Email:</strong> <a href="mailto:hello@anviinnovate.com">hello@anviinnovate.com</a><br />
+          <strong>Office:</strong> SSV's Emperia, Miyapur, Hyderabad 500090, Telangana, India
+        </p>
+        <p class="muted" style="margin:8px 0 0; font-size:14px;">Response SLA: Tailored plan within 1 business day.</p>
+      </div>
+      <div class="card" style="margin-top:16px;">
+        <h3 style="margin-top:0;">Request AI/ML Engineers</h3>
+        <p class="muted">Looking to embed Forward Deployed AI Engineers into your team?</p>
+        <a class="btn btn-primary" href="/clients">Submit Hiring Request &rarr;</a>
+      </div>
+    </div>
+
+    <form class="card" id="contactForm" style="display:grid; gap:12px;">
+      <h3 style="margin:0;">Send a Project or Security Inquiry</h3>
+      <label style="display:grid; gap:4px; font-size:14px; font-weight:600;">Your Name
+        <input type="text" id="cName" placeholder="e.g., Arjun Mehta" required style="padding:10px; border:1px solid var(--border); border-radius:8px;" />
+      </label>
+      <label style="display:grid; gap:4px; font-size:14px; font-weight:600;">Work Email
+        <input type="email" id="cEmail" placeholder="you@company.com" required style="padding:10px; border:1px solid var(--border); border-radius:8px;" />
+      </label>
+      <label style="display:grid; gap:4px; font-size:14px; font-weight:600;">Solution of Interest
+        <select id="cTopic" style="padding:10px; border:1px solid var(--border); border-radius:8px;">
+          <option value="AegisGate AI Runtime Security ($149 - $2,500)">AegisGate AI Runtime Security ($149 - $2,500)</option>
+          <option value="Forward Deployed AI Engineering">Forward Deployed AI Engineering</option>
+          <option value="White-Label Demo Engine License ($2,500)">White-Label Demo Engine License ($2,500)</option>
+          <option value="0%-Commission QR Menu / n8n Automation">0%-Commission QR Menu / n8n Automation</option>
+        </select>
+      </label>
+      <label style="display:grid; gap:4px; font-size:14px; font-weight:600;">Stack &amp; Timeline
+        <textarea id="cMsg" rows="4" placeholder="Tell us about your LLM/Agent stack or automation goal..." required style="padding:10px; border:1px solid var(--border); border-radius:8px;"></textarea>
+      </label>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button type="submit" class="btn btn-primary" style="flex:1; min-width:170px;">Send Inquiry &rarr;</button>
+        <button type="button" class="btn btn-ghost" onclick="copyBrief()">Copy Brief</button>
+      </div>
+      <div id="statusMsg" style="font-size:13.5px; color:#0f766e; font-weight:600; display:none;"></div>
+    </form>
   </div>
 
-  <div class="card" style="max-width:620px; margin-top:16px;">
-    <p class="muted" style="margin:0;"><strong>Anvi Innovate</strong> · India</p>
-    <p class="muted" style="margin:8px 0 0;">For partnerships, press, or feedback about the site, email <a href="mailto:hello@anviinnovate.com">hello@anviinnovate.com</a>. We read every message.</p>
-  </div>
+  <script is:inline>
+    function buildBrief() {
+      const n = document.getElementById("cName").value.trim();
+      const e = document.getElementById("cEmail").value.trim();
+      const t = document.getElementById("cTopic").value;
+      const m = document.getElementById("cMsg").value.trim();
+      return { subject: `[Anvi Innovate] ${t} — ${n}`, body: `Name: ${n}\nEmail: ${e}\nTopic: ${t}\n\nDetails:\n${m}` };
+    }
+    document.getElementById("contactForm").addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      const b = buildBrief();
+      window.location.href = `mailto:hello@anviinnovate.com?subject=${encodeURIComponent(b.subject)}&body=${encodeURIComponent(b.body)}`;
+    });
+    function copyBrief() {
+      const b = buildBrief();
+      navigator.clipboard.writeText(`${b.subject}\n\n${b.body}`);
+      const s = document.getElementById("statusMsg");
+      s.textContent = "Copied inquiry brief! Paste into an email to hello@anviinnovate.com.";
+      s.style.display = "block";
+    }
+  </script>
 </Base>
