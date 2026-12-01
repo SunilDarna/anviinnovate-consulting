@@ -71,6 +71,8 @@ export const menus = [
     label: "Resources",
     cols: [
       { h: "Learn", items: [
+        { href: "https://security.anviinnovate.com", t: "Security Hub", d: "Free labs, guides, videos & decks" },
+        { href: "https://security.anviinnovate.com/guides/cert-in-ai-audit-agentic-controls/", t: "CERT-In AI audit checklist" },
         { href: "/#sandbox", t: "Live sandbox" },
         { href: "/faq", t: "FAQ" },
         { href: "/platform#compare", t: "AegisGate vs. enterprise suites" },
