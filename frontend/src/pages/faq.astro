@@ -2,7 +2,16 @@
 import Base from "../layouts/Base.astro";
 
 const groups = [
-  { h: "Hiring", items: [
+  { h: "AegisGate", items: [
+    ["What is AegisGate?", "A runtime security layer for enterprise AI. It sits between your applications and the models and tools they call, blocking prompt injection, masking secrets and personal data, enforcing what agents are allowed to do, and recording every decision in a tamper-evident log."],
+    ["Where does it run?", "Inside your own VPC, as a proxy container or a sidecar. Your prompts, responses and logs stay in infrastructure you control; Anvi Innovate does not receive your AI traffic."],
+    ["Do we need to change our code?", "No. Point your OpenAI-compatible base URL at AegisGate, or run it as a sidecar. Your application keeps calling the same API."],
+    ["Which models and tools does it support?", "OpenAI-compatible APIs, including OpenAI, Anthropic and Gemini through compatible endpoints, self-hosted models behind an OpenAI-style API, and Model Context Protocol (MCP) tool servers."],
+    ["How much does it cost?", "Self-hosted starts from $149. Guided deployment in your environment is a one-time $499–$2,500 depending on scope. Enterprise terms are quoted per engagement. Every price is confirmed in a written quote."],
+    ["Will it make us compliant with the EU AI Act or ISO/IEC 42001?", "No product does that on its own. AegisGate provides runtime controls and evidence that support those frameworks; your governance programme decides how they're used. Anvi Innovate does not currently hold SOC 2 or ISO 27001 certification."],
+    ["Is the sandbox on the homepage the real product?", "It is a browser-side simulation of AegisGate verdicts so you can see the format. Nothing you type is sent anywhere. Book a demo to see the real runtime on your stack."],
+  ]},
+  { h: "Hiring engineers", items: [
     ["Do I interview before anyone starts?", "Always. We shortlist; you interview and decide. Nobody joins your team without your yes."],
     ["How do I hire engineers?", "Submit the hiring request with your role, headcount, location and timeline. We reply within one business day and shortlist from the trained bench, with assessment scores and work samples attached."],
     ["How quickly can someone start?", "We shortlist quickly because the bench is already trained and assessed. The start date is set by your own interview and clearance process, not by us — we will not quote a date we do not control."],
@@ -12,9 +21,9 @@ const groups = [
     ["How are your engineers trained?", "On documented production failures rather than tutorials. The curriculum is built from 109 verified production case studies across 68 companies, each retrieved from a primary engineering source and fact-checked. Engineers complete 102 mandatory hands-on scenarios, and Forward Deployed Engineers complete a 33-hour assessed track ending in a scored exam."],
   ]},
   { h: "Working with us", items: [
-    ["Are you an employer or an intermediary?", "We operate a hire-train-deploy and staffing model, and we employ the engineers we deploy. Statutory contributions for deployed engineers are ours. The split of responsibilities is set out in each client and associate agreement."],
+    ["Who employs the engineers?", "Engineers are engaged through our vetted partner network; the partner firm is the employer of record and handles payroll and statutory contributions. Anvi Innovate sources, assesses and manages the engagement. The split of responsibilities is set out in each client and partner agreement."],
     ["How do you handle client and project data?", "Data handling, confidentiality and access controls are covered in a mutual NDA offered before engagement. Email hello@anviinnovate.com for our data-handling summary."],
-    ["How do I reach you?", "For any query or feedback, email hello@anviinnovate.com. We reply within one business day."],
+    ["How do I reach you?", "Use the contact form at anviinnovate.com/contact or email hello@anviinnovate.com. We reply within one business day; security concerns the same business day."],
   ]},
 ];
 
@@ -27,8 +36,11 @@ const faqLd = {
   }))),
 };
 ---
-<Base title="FAQ — Anvi Innovate" description="Answers for clients: hiring Forward Deployed AI Engineers, how engineers are trained and assessed, engagement models, replacement terms and data handling.">
-  <h1>Frequently asked questions</h1>
+<Base title="FAQ — AegisGate & AI Engineers | Anvi Innovate" description="Answers about AegisGate AI runtime security — deployment, pricing, models and compliance — and about hiring Forward Deployed AI Engineers through Anvi Innovate.">
+  <Fragment slot="hero">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>FAQ</span></nav>
+    <h1>Frequently asked questions</h1>
+  </Fragment>
   {groups.map((g) => (
     <section style="margin-top:24px;">
       <h2>{g.h}</h2>

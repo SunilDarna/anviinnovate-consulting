@@ -2,7 +2,10 @@
 import Base from "../layouts/Base.astro";
 ---
 <Base title="Privacy Policy — Anvi Innovate">
-  <h1>Privacy Policy</h1>
+  <Fragment slot="hero">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>Privacy</span></nav>
+    <h1>Privacy Policy</h1>
+  </Fragment>
   <div class="muted" style="max-width:760px;">
     <p>Anvi Innovate respects your privacy. This policy explains what we collect and why.</p>
     <h2>What we collect</h2>

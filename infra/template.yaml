@@ -159,6 +159,20 @@ Resources:
       Events:
         Post: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: /client-lead, Method: POST } }
 
+  InquiryFn:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: src/inquiry/index.handler
+      CodeUri: ../backend/
+      Policies:
+        - DynamoDBWritePolicy: { TableName: !Ref Table }
+        - Statement:
+            - Effect: Allow
+              Action: [ses:SendEmail, ses:SendRawEmail]
+              Resource: !Sub "arn:aws:ses:${AWS::Region}:${AWS::AccountId}:identity/*"
+      Events:
+        Post: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: /inquiry, Method: POST } }
+
   MeOverviewFn:
     Type: AWS::Serverless::Function
     Properties:
@@ -195,6 +209,10 @@ Resources:
           ADMIN_EMAILS: !Ref AdminEmails
       Policies:
         - DynamoDBCrudPolicy: { TableName: !Ref Table }
+        # verifySession reads the JWT signing key from SSM. Without this the
+        # fetch throws, verifySession swallows it and returns null, and every
+        # authenticated request 401s even though the cookie arrived intact.
+        - SSMParameterReadPolicy: { ParameterName: anviinnovate/auth/session_jwt_secret }
       Events:
         Any: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: "/portal/{proxy+}", Method: ANY } }
 

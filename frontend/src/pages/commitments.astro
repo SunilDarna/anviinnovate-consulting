@@ -4,12 +4,15 @@ import { commitments } from "../data/site.js";
 ---
 <Base title="Our commitments — Anvi Innovate"
   description="What Anvi Innovate commits to contractually: shortlist timing, replacement terms, a paid trial, and what we will not claim.">
-  <span class="pill">Commitments</span>
-  <h1>What we commit to</h1>
-  <p class="muted" style="font-size:1.1rem; max-width:80ch;">
+  <Fragment slot="hero">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/services">Services</a><span>/</span><span>Commitments</span></nav>
+    <span class="eyebrow">Commitments</span>
+    <h1>What we commit to</h1>
+    <p class="lede">
     Speed claims are easy to make and impossible to check. These are the terms we are willing to put in
     a contract instead.
   </p>
+  </Fragment>
 
   {commitments.published ? (
     <div class="grid" style="grid-template-columns:repeat(2,1fr); margin-top:22px;">

@@ -2,7 +2,10 @@
 import Base from "../layouts/Base.astro";
 ---
 <Base title="Terms of Service — Anvi Innovate" description="Anvi Innovate terms of service.">
-  <h1>Terms of Service</h1>
+  <Fragment slot="hero">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>Terms</span></nav>
+    <h1>Terms of Service</h1>
+  </Fragment>
   <div class="muted" style="max-width:760px;">
     <p>By using anviinnovate.com you agree to these terms.</p>
     <h2>Accounts</h2>

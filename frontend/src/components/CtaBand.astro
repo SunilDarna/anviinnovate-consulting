@@ -1,0 +1,18 @@
+---
+const {
+  title = "See AegisGate on your own stack.",
+  text = "A 15-minute architecture walkthrough: where the proxy sits, which policies you start with, and what evidence you keep.",
+  primary = { href: "/contact?topic=demo#form", label: "Book a demo" },
+  secondary = { href: "/#sandbox", label: "Try the sandbox" },
+} = Astro.props;
+---
+<div class="cta-band">
+  <div>
+    <h2>{title}</h2>
+    <p>{text}</p>
+  </div>
+  <div class="actions">
+    <a class="btn btn-glow" href={primary.href}>{primary.label} <span class="arrow"></span></a>
+    {secondary && <a class="btn btn-outline-light" href={secondary.href}>{secondary.label}</a>}
+  </div>
+</div>

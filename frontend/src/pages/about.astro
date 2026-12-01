@@ -1,53 +1,103 @@
 ---
 import Base from "../layouts/Base.astro";
-import { buyerContext, tiers, proof } from "../data/site.js";
+import CtaBand from "../components/CtaBand.astro";
+import Icon from "../components/Icon.astro";
+import { proof } from "../data/site.js";
+import { company } from "../data/company.js";
+
+const values = [
+  { icon: "eye", t: "Verifiable over impressive", d: "Deterministic policy, evidence you can check yourself, and claims we can back up." },
+  { icon: "cloud", t: "Your data, your environment", d: "We design products that run where your data already lives." },
+  { icon: "users", t: "Engineers who've seen it break", d: "Our people learn from real production failures, not tutorials." },
+  { icon: "handshake", t: "Neutral by design", d: "AegisGate works across model providers, so security never locks you in." },
+];
 ---
-<Base title="About — Anvi Innovate"
-  description="Anvi Innovate supplies Forward Deployed AI Engineers and assessed early-career engineers to teams building production AI across India.">
-  <span class="pill">About</span>
-  <h1>Production AI needs engineers who have seen it break</h1>
-  <div style="max-width:780px;">
-    <p class="muted" style="font-size:1.1rem;">
-      Anvi Innovate supplies the engineers who take AI systems from a working demo to something a
-      business can actually depend on. We train them on documented production failures, assess them
-      against that, and place them inside client teams.
-    </p>
+<Base full title="About Anvi Innovate — AI Runtime Security & Forward Deployed AI Engineering"
+  description="Anvi Innovate builds AegisGate, the neutral trust and security layer for enterprise AI, and supplies Forward Deployed AI Engineers who take AI systems from demo to production.">
+  <section class="page-hero on-dark">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>About</span></nav>
+      <span class="eyebrow">About us</span>
+      <h1>We make enterprise AI safe to depend on.</h1>
+      <p class="lede">Anvi Innovate builds the security layer that sits between your AI and the world — and supplies the engineers who take AI systems from a working demo to something a business can trust.</p>
+    </div>
+  </section>
 
-    <h2>The model</h2>
-    <p class="muted">
-      Two tiers, named honestly. <strong>{tiers[0].name}</strong> are experienced, AI-native engineers who
-      own a system end to end — roughly half full-stack systems work, a third applied AI, and the rest
-      advising the client. <strong>{tiers[1].name}</strong> are graduates and career-switchers who have
-      completed the same curriculum and passed the same assessment, deployed in a pod under an FDE rather
-      than dropped into a team alone.
-    </p>
-    <p class="muted">
-      You interview every person before they start. We do not place anyone you have not met.
-    </p>
+  <section class="band white">
+    <div class="wrap two-col">
+      <div>
+        <span class="eyebrow">Why we exist</span>
+        <h2>AI moved into production faster than the controls around it.</h2>
+      </div>
+      <div class="muted story">
+        <p>Teams are connecting language models to customer data, internal tools and payment systems. The failure modes are new — injected instructions, leaked secrets, agents acting outside their authority — and the existing security stack doesn't see them.</p>
+        <p>Enterprise AI-security suites exist, but at six-figure annual prices and with your traffic flowing through someone else's cloud. We think every team shipping AI deserves runtime controls they can run themselves, read and verify.</p>
+        <p>That is AegisGate. And because controls are only as good as the people who build around them, we also place engineers who know how production AI fails.</p>
+      </div>
+    </div>
+  </section>
 
-    <h2>Why this, and why now</h2>
-    <p class="muted">
-      Global capability centres have become the dominant buyer of contract engineering talent in India —
-      <strong>{buyerContext.gccShare}</strong> of professional staffing headcount at the market leader
-      ({buyerContext.gccSrc}). Their constraint is not headcount. It is finding engineers who can be
-      trusted with a retrieval system, an agent or an evaluation harness in front of real users.
-      Most training stops at the tutorial. Ours starts at the incident report.
-    </p>
+  <section class="band">
+    <div class="wrap">
+      <div class="sec-head"><span class="eyebrow">What we do</span><h2>Two ways we help.</h2></div>
+      <div class="grid g2">
+        <a class="tile" href="/platform">
+          <span class="ico"><Icon name="shield" /></span>
+          <h3>AegisGate — AI runtime security</h3>
+          <p>Agent identity, deterministic action policy, PII and secret masking, MCP schema pinning and a tamper-evident flight recorder — deployed inside your VPC.</p>
+          <span class="textlink">Explore the platform <span class="arrow"></span></span>
+        </a>
+        <a class="tile" href="/services">
+          <span class="ico"><Icon name="users" /></span>
+          <h3>Forward Deployed AI Engineers</h3>
+          <p>Experienced, AI-native engineers embedded in your team, with assessed early-career engineers in a pod. Engaged through our vetted partner network; you interview everyone.</p>
+          <span class="textlink">Explore services <span class="arrow"></span></span>
+        </a>
+      </div>
+    </div>
+  </section>
 
-    <h2>How the training is built</h2>
-    <p class="muted">
-      The curriculum is assembled from <strong>{proof.caseStudies} verified production case studies</strong>
-      across <strong>{proof.organisations} companies</strong> — engineering blogs, published postmortems,
-      applied research and regulatory findings. Every case was retrieved from a primary source and
-      fact-checked before it was taught, and each one names what the team tried first, what regressed and
-      what it cost. Engineers work <strong>{proof.scenarios} mandatory hands-on scenarios</strong> drawn
-      from those failures before they are put in front of a client.
-    </p>
+  <section class="band dark">
+    <div class="wrap">
+      <div class="sec-head"><span class="eyebrow">How our engineers are trained</span><h2>Built from real incidents.</h2>
+        <p class="lede" style="color:#CBD5E1;">Every case was retrieved from a primary source — engineering blogs, published postmortems, applied research and regulatory findings — and fact-checked before it was taught.</p></div>
+      <div class="stats">
+        <div><strong>{proof.caseStudies}</strong><span>verified production case studies</span></div>
+        <div><strong>{proof.organisations}</strong><span>companies those cases come from</span></div>
+        <div><strong>{proof.scenarios}</strong><span>mandatory hands-on scenarios</span></div>
+      </div>
+    </div>
+  </section>
 
-    <h2>Where we work</h2>
-    <p class="muted">
-      We work with teams across India — product companies, enterprises and the global capability centres
-      building their AI capacity here — and we support engagements outside India where the delivery model fits.
-    </p>
-  </div>
+  <section class="band white">
+    <div class="wrap">
+      <div class="sec-head"><span class="eyebrow">What we value</span><h2>How we work.</h2></div>
+      <div class="grid g4">
+        {values.map((v) => <div class="tile"><span class="ico"><Icon name={v.icon} /></span><h3>{v.t}</h3><p>{v.d}</p></div>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="band tight">
+    <div class="wrap two-col">
+      <div>
+        <span class="eyebrow">Where we work</span>
+        <h2>Built in India, for teams everywhere.</h2>
+      </div>
+      <p class="muted" style="font-size:1.05rem;">We work with product companies, enterprises and global capability centres across India, and with teams worldwide where the delivery model fits. AegisGate runs wherever your infrastructure does. {company.name} is a {company.registration}.</p>
+    </div>
+  </section>
+
+  <section class="band tight" style="padding-top:0;"><div class="wrap"><CtaBand title="Let's talk about your AI stack." text="Whether you need runtime security, engineers, or both — start with a 15-minute conversation." /></div></section>
+
+  <style>
+    .two-col { display:grid; grid-template-columns:1fr 1.2fr; gap:56px; align-items:start; }
+    @media (max-width:900px){ .two-col { grid-template-columns:1fr; gap:20px; } }
+    .story p { font-size:1.05rem; margin:0 0 16px; }
+    .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
+    .stats div { border-top:2px solid var(--glow); padding-top:18px; }
+    .stats strong { display:block; font-family:"Space Grotesk",sans-serif; font-size:3rem; color:#fff; line-height:1; }
+    .stats span { color:#94A3B8; }
+    @media (max-width:620px){ .stats { grid-template-columns:1fr; } }
+  </style>
 </Base>

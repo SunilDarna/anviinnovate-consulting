@@ -1,0 +1,6 @@
+Contact: mailto:hello@anviinnovate.com
+Contact: https://anviinnovate.com/security
+Expires: 2027-12-01T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://anviinnovate.com/.well-known/security.txt
+Policy: https://anviinnovate.com/security

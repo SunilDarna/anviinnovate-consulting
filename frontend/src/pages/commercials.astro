@@ -3,12 +3,15 @@ import Base from "../layouts/Base.astro";
 import { commercials } from "../data/site.js";
 ---
 <Base title="Commercials — Anvi Innovate" description="How Anvi Innovate charges: commission on placement, what is included, and what is not.">
-  <span class="pill">Commercials</span>
-  <h1>How we charge</h1>
-  <p class="muted" style="font-size:1.1rem; max-width:82ch;">
+  <Fragment slot="hero">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/services">Services</a><span>/</span><span>Commercials</span></nav>
+    <span class="eyebrow">Commercials</span>
+    <h1>How we charge</h1>
+    <p class="lede">
     We are paid when you hire, not before. There is no retainer, no subscription and no charge for
     shortlists you do not use.
   </p>
+  </Fragment>
 
   <section style="margin-top:28px;">
     <h2>Commission on placement</h2>

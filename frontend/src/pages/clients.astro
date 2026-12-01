@@ -6,13 +6,16 @@ const [fde, trained] = tiers;
 ---
 <Base title="Hire Forward Deployed AI Engineers — Anvi Innovate"
   description="Hire AI-native Forward Deployed Engineers who take AI systems to production inside your team, plus assessed early-career engineers for volume programmes.">
-  <span class="pill">Hire engineers</span>
-  <h1>Engineers who can be trusted with AI in production</h1>
-  <p class="muted" style="font-size:1.15rem; max-width:760px;">
+  <Fragment slot="hero">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/services">Services</a><span>/</span><span>Hire engineers</span></nav>
+    <span class="eyebrow">Hire engineers</span>
+    <h1>Engineers who can be trusted with AI in production</h1>
+    <p class="lede">
     Tell us the role, the headcount and the timeline. We shortlist from a trained bench with assessment
     scores and work samples attached, so you can judge before you meet anyone — and you interview every
     person before they start.
   </p>
+  </Fragment>
 
   <div class="grid" style="grid-template-columns:1.2fr 1fr; align-items:start; margin-top:28px;">
     <ClientForm client:load />

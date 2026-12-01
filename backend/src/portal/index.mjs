@@ -31,6 +31,7 @@ const now = () => new Date().toISOString();
 
 // Submission lifecycle. Kept deliberately short — every extra state is a status
 // nobody updates, and a stale pipeline is worse than a coarse one.
+const ROLES = ["client", "partner", "admin"];
 const STATUSES = ["submitted", "shortlisted", "interviewing", "offered", "placed", "rejected"];
 
 async function profileOf(sub) {
@@ -41,7 +42,10 @@ async function profileOf(sub) {
 async function ensureProfile(claims) {
   const existing = await profileOf(claims.sub);
   if (existing) {
-    if (existing.role) return existing;
+    // Only the three portal roles count. Legacy values survive from the removed
+    // candidate channel ("candidate"), and an unrecognised role renders nothing,
+    // so re-assign instead of trusting whatever is on the row.
+    if (ROLES.includes(existing.role)) return existing;
     // Pre-portal profile: assign a role now rather than render nothing.
     const role = ADMINS.includes((existing.email || claims.email || "").toLowerCase()) ? "admin" : "client";
     await ddb.send(new UpdateCommand({
@@ -85,7 +89,9 @@ const subsFor = async (reqId) => {
 export const handler = async (event) => {
   const token = getCookie(event, "anvi_session");
   const claims = token && (await verifySession(token));
-  if (!claims) return json(event, 401, { error: "not signed in" });
+  if (!claims) {
+    return json(event, 401, { error: "not signed in" });
+  }
 
   const me = await ensureProfile(claims);
   const path = (event.rawPath || "").replace(/^\/portal/, "") || "/";
