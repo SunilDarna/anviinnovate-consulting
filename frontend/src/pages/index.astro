@@ -1,245 +1,126 @@
 ---
 import Base from "../layouts/Base.astro";
-import Sandbox from "../components/Sandbox.astro";
-import ArchDiagram from "../components/ArchDiagram.astro";
 import CtaBand from "../components/CtaBand.astro";
 import Icon from "../components/Icon.astro";
 
-const risks = [
-  { id: "prompt-injection", icon: "alert", t: "Prompt injection & jailbreaks", d: "Instructions hidden in user input, documents or web pages hijack your model and leak its system prompt." },
-  { id: "data-leakage", icon: "key", t: "Secrets & PII leaving your network", d: "API keys, credentials and customer data pasted into prompts end up with a third-party model provider." },
-  { id: "agent-actions", icon: "zap", t: "Agents taking actions they shouldn't", d: "An agent with tool access refunds the wrong account, calls an internal endpoint or loops until the bill arrives." },
+const scams = [
+  { icon: "alert", t: "The “boss” on WhatsApp", d: "A message with your director's photo asks accounts to make an urgent transfer to a new beneficiary. Indian companies have lost from ₹86 lakh to over ₹10 crore to single messages like this." },
+  { icon: "mail", t: "The vendor's “new bank account”", d: "An email from a supplier — or a lookalike of their domain — says their bank details changed. The next invoice is paid straight to the fraudster." },
+  { icon: "eye", t: "The AI-perfect phishing email", d: "AI writes fluent, personal emails in seconds. In Microsoft's 2025 research, AI-written phishing was clicked over four times as often as ordinary phishing." },
 ];
-
-const modules = [
-  { id: "kya", icon: "key", k: "Identity", t: "KYA agent mandates", d: "Every agent gets a cryptographic identity and a signed mandate — max_spend, allowed_tools, ttl — tied to a human principal." },
-  { id: "firewall", icon: "shield", k: "Runtime firewall", t: "Action & taint firewall", d: "Canary traps, taint boundaries for untrusted RAG and MCP content, IDOR and parameter locks, and one-click human approval." },
-  { id: "vault", icon: "lock", k: "Data privacy", t: "Sidecar & PII vault", d: "Masks AWS keys, sk- tokens, JWTs and PII before traffic leaves your network, and restores them for authorised callers." },
-  { id: "recorder", icon: "file", k: "Evidence", t: "Cryptographic flight recorder", d: "SHA-256 hash-chained logs of every prompt, tool call and verdict — evidence for auditors, insurers and incident review." },
-  { id: "mcp", icon: "plug", k: "MCP security", t: "MCP tool-schema pinning", d: "Pins Model Context Protocol tool schemas at startup to block tool poisoning, silent schema drift and SSRF." },
-];
-
-const stats = [
-  { v: "5 / 5", l: "attack suites blocked — injection, canary, SSRF, IDOR, loop" },
-  { v: "< 5 ms", l: "inline inspection latency per request" },
-  { v: "60 sec", l: "to drop in — change one OPENAI_BASE_URL" },
-  { v: "95%+", l: "lower cost than $100K–$195K/yr enterprise suites" },
-];
-
 const steps = [
-  { n: "01", t: "Point your base URL", d: "Run AegisGate as a container or sidecar in your VPC and change one environment variable. No SDK, no app rewrite." },
-  { n: "02", t: "Start from proven policies", d: "Injection, secrets, PII, SSRF and spend policies are on by default. Add mandates and approval rules per agent." },
-  { n: "03", t: "Keep the evidence", d: "Every verdict is written to a hash-chained flight recorder you own — ready for audit, insurance and incident review." },
+  { n: "01", t: "Import your vendors", d: "Export your vendor list from Tally or Zoho. It becomes your baseline of known, last-paid bank accounts." },
+  { n: "02", t: "Every change is held", d: "New payees, changed bank details and “urgent” requests are flagged and held — whichever channel they came from." },
+  { n: "03", t: "Owner approves with a passkey", d: "A fingerprint or face check on the owner's registered phone. A hijacked WhatsApp or email can't approve anything." },
+  { n: "04", t: "Proof if something slips", d: "Daily statement checks catch bypassed payments, with a ready recovery pack for 1930, your bank and your insurer." },
 ];
-
-const frameworks = ["OWASP Top 10 for LLM Apps", "EU AI Act", "ISO/IEC 42001", "NIST AI RMF", "India DPDP Act", "SOC 2"];
 ---
 <Base full
-  title="Anvi Innovate — AegisGate: Zero-Trust Runtime Security for LLMs, Agents & MCP"
-  description="AegisGate is the neutral trust and security layer for enterprise AI. Stop prompt injection, data leakage and unsafe agent actions inside your own VPC — self-hosted from $149.">
+  title="Anvi Innovate — Stop boss scams and bank-detail fraud before the money leaves"
+  description="Pay Verify holds every new payee, bank-detail change and urgent ‘boss’ request until the owner approves with a passkey. Plus daily domain and email-spoofing monitoring. Free Exposure Check.">
 
-  <!-- ── Hero ── -->
   <section class="hero on-dark">
     <div class="wrap hero-grid">
       <div>
-        <span class="eyebrow">Zero-trust AI runtime security</span>
-        <h1>The neutral trust &amp; security layer for enterprise AI.</h1>
-        <p class="hero-sub">
-          AegisGate protects your LLM apps, autonomous agents and MCP tools from inside your own VPC —
-          blocking prompt injection, data leakage and unsafe actions, and keeping tamper-evident evidence of every decision.
-        </p>
-        <div class="hero-cta">
-          <a class="btn btn-glow" href="/contact?topic=demo#form">Book a 15-min demo <span class="arrow"></span></a>
-          <a class="btn btn-outline-light" href="#sandbox">Try the live sandbox</a>
+        <span class="eyebrow">Verify before you trust</span>
+        <h1>Stop boss scams and bank-detail fraud before the money leaves.</h1>
+        <p class="hero-sub">AI makes fake WhatsApp messages, emails and voices convincing. Anvi checks every new payee, changed bank account and “urgent” request outside the channel it arrived on — and keeps a tamper-evident record of who approved what.</p>
+        <form class="hero-check" action="/check/" method="get">
+          <label for="hd" class="sr-only">Your domain</label>
+          <input id="hd" name="d" placeholder="yourcompany.com" required />
+          <button class="btn btn-glow">Free Exposure Check</button>
+        </form>
+        <p class="hero-small">15 seconds · no sign-up · see whether someone can send email as you, and which lookalike domains exist.</p>
+      </div>
+      <div class="hero-card" aria-hidden="true">
+        <div class="hc-head">⚠️ Approval needed — Acme Traders</div>
+        <div class="hc-body">
+          <strong>Urgent request: pay ₹4,80,000</strong>
+          <span>“From” Rajesh (MD) via WhatsApp → new beneficiary, account ••••1111</span>
+          <ul>
+            <li><b>UNKNOWN_PAYEE</b> — not in your vendor list</li>
+            <li><b>ABOVE_THRESHOLD</b> — over ₹50,000</li>
+          </ul>
+          <em>Call Rajesh on the number you already have before approving.</em>
+          <div class="hc-btns"><span class="hc-ok">Approve with passkey</span><span class="hc-no">Reject &amp; block</span></div>
         </div>
-        <ul class="hero-points">
-          <li><Icon name="cloud" size={18} /> Runs inside your VPC — no SaaS egress</li>
-          <li><Icon name="layers" size={18} /> Works with OpenAI, Anthropic, Gemini &amp; self-hosted models</li>
-          <li><Icon name="zap" size={18} /> Self-hosted from $149</li>
-        </ul>
       </div>
-      <Sandbox />
     </div>
   </section>
 
-  <!-- ── Proof strip ── -->
-  <section class="proof">
-    <div class="wrap">
-      <div class="proof-grid">
-        {stats.map((s) => (
-          <div class="proof-item"><strong>{s.v}</strong><span>{s.l}</span></div>
-        ))}
-      </div>
-      <p class="proof-note">Measured on our internal attack harness against the reference deployment. Ask us for the test suite during your demo.</p>
-    </div>
-  </section>
-
-  <!-- ── Problem ── -->
   <section class="band white">
     <div class="wrap">
-      <div class="sec-head">
-        <span class="eyebrow">Why it matters</span>
-        <h2>AI applications fail in ways your existing security stack can't see.</h2>
-        <p class="lede">Firewalls inspect packets and WAFs inspect HTTP. Neither understands a prompt, a retrieved document or an agent's tool call. AegisGate does.</p>
-      </div>
-      <div class="grid g3">
-        {risks.map((r) => (
-          <a class="tile" href={`/solutions#${r.id}`}>
-            <span class="ico risk"><Icon name={r.icon} /></span>
-            <h3>{r.t}</h3>
-            <p>{r.d}</p>
-            <span class="textlink">How we stop it <span class="arrow"></span></span>
-          </a>
-        ))}
-      </div>
+      <div class="sec-head"><span class="eyebrow">The problem</span><h2>Firewalls protect your systems. Fraudsters target your payments.</h2>
+        <p class="lede">Email filters guard the inbox and banks show a name before transfer — but nothing checks the decision to pay across WhatsApp, email and calls together. That's where Indian businesses lose crores.</p></div>
+      <div class="grid g3">{scams.map((s) => <div class="tile"><span class="ico risk"><Icon name={s.icon} /></span><h3>{s.t}</h3><p>{s.d}</p></div>)}</div>
     </div>
   </section>
 
-  <!-- ── Platform modules ── -->
   <section class="band">
     <div class="wrap">
-      <div class="sec-head">
-        <span class="eyebrow">The AegisGate platform</span>
-        <h2>Five controls. One drop-in runtime layer.</h2>
-        <p class="lede">Each module works on its own; together they give you identity, enforcement, privacy and evidence for every AI request.</p>
-      </div>
+      <div class="sec-head"><span class="eyebrow">Three ways we help</span><h2>Start free. Pay only for what protects you.</h2></div>
       <div class="grid g3">
-        {modules.map((m) => (
-          <a class="tile" href={`/platform#${m.id}`}>
-            <span class="ico"><Icon name={m.icon} /></span>
-            <span class="tile-k">{m.k}</span>
-            <h3>{m.t}</h3>
-            <p>{m.d}</p>
-          </a>
-        ))}
-        <a class="tile tile-dark" href="/platform">
-          <span class="tile-k">Platform overview</span>
-          <h3>See how the modules fit together</h3>
-          <p>Architecture, deployment options, editions and pricing.</p>
-          <span class="textlink">Explore the platform <span class="arrow"></span></span>
-        </a>
+        <a class="tile offer" href="/check"><span class="tile-k">Free</span><h3>Exposure Check</h3><p>Graded A–F in 15 seconds: email spoofing protection, lookalike domains, website and certificate health, publicly exposed services.</p><span class="textlink">Check your domain <span class="arrow"></span></span></a>
+        <a class="tile offer featured" href="/business-shield"><span class="tile-k">From ₹999/month</span><h3>Watch + Pay Verify</h3><p>Daily monitoring with WhatsApp alerts, plus a payment gate that holds new payees, bank changes and urgent requests for passkey approval.</p><span class="textlink">See Business Shield <span class="arrow"></span></span></a>
+        <a class="tile offer" href="/ai-assurance"><span class="tile-k">Fixed-price services</span><h3>AI Production Assurance</h3><p>For teams using AI: value audits, data readiness, quality testing, cost control, AI security scans and CERT-In/DPDP evidence packs.</p><span class="textlink">Explore AI Assurance <span class="arrow"></span></span></a>
       </div>
     </div>
   </section>
 
-  <!-- ── How it works ── -->
   <section class="band white">
     <div class="wrap">
-      <div class="sec-head">
-        <span class="eyebrow">How it works</span>
-        <h2>Live in an afternoon, not a quarter.</h2>
-      </div>
-      <div class="grid g3 steps">
-        {steps.map((s) => (
-          <div class="step"><span class="step-n">{s.n}</span><h3>{s.t}</h3><p class="muted">{s.d}</p></div>
-        ))}
-      </div>
-      <div style="margin-top:40px;"><ArchDiagram /></div>
-    </div>
-  </section>
-
-  <!-- ── Comparison ── -->
-  <section class="band dark" id="compare">
-    <div class="wrap">
-      <div class="sec-head">
-        <span class="eyebrow">Why teams choose AegisGate</span>
-        <h2>Enterprise-grade controls without the enterprise-suite bill.</h2>
-      </div>
-      <div class="tbl-wrap">
-        <table class="cmp">
-          <thead><tr><th scope="col">What matters</th><th scope="col" class="win">AegisGate</th><th scope="col">Typical enterprise AI-security suite</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">Entry price</th><td class="win">From $149 self-hosted · $499–$2,500 guided setup</td><td>$100,000–$195,000+ per year, quote-only</td></tr>
-            <tr><th scope="row">Time to deploy</th><td class="win">Minutes — one container, one URL change</td><td>Weeks of onboarding</td></tr>
-            <tr><th scope="row">Where your data goes</th><td class="win">Stays inside your VPC</td><td>Vendor cloud or hybrid</td></tr>
-            <tr><th scope="row">Agent action &amp; IDOR policy</th><td class="win">Included</td><td>Often reserved for top tiers</td></tr>
-            <tr><th scope="row">Audit trail</th><td class="win">SHA-256 hash-chained, owned by you</td><td>Vendor-hosted telemetry</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="muted" style="font-size:13px; margin-top:14px;">Competitor pricing reflects publicly reported list ranges and varies by vendor and contract.</p>
-    </div>
-  </section>
-
-  <!-- ── Frameworks ── -->
-  <section class="band tight white">
-    <div class="wrap fw">
-      <div>
-        <span class="eyebrow">Governance</span>
-        <h3 style="font-size:1.4rem;">Controls and evidence that map to the frameworks your auditors use.</h3>
-        <a class="textlink" href="/solutions#compliance">See the framework mapping <span class="arrow"></span></a>
-      </div>
-      <ul class="fw-list">{frameworks.map((f) => <li>{f}</li>)}</ul>
-    </div>
-  </section>
-
-  <!-- ── Services ── -->
-  <section class="band">
-    <div class="wrap">
-      <div class="sec-head">
-        <span class="eyebrow">Beyond the product</span>
-        <h2>Engineers and tools to get AI into production.</h2>
-      </div>
-      <div class="grid g2">
-        <a class="tile svc" href="/clients">
-          <span class="ico"><Icon name="users" /></span>
-          <h3>Forward Deployed AI Engineers</h3>
-          <p>Experienced, AI-native engineers embedded in your team to ship and harden LLM, RAG and agent systems — supported by assessed early-career engineers in a pod. You interview everyone.</p>
-          <span class="textlink">Request engineers <span class="arrow"></span></span>
-        </a>
-        <a class="tile svc" href="/services">
-          <span class="ico"><Icon name="wrench" /></span>
-          <h3>Deployment, automation &amp; tools</h3>
-          <p>AegisGate rollout and policy design in your environment, plus ready-built automation: White-Label Demo Engine, n8n workflow packs and custom AI workflow builds.</p>
-          <span class="textlink">Explore services <span class="arrow"></span></span>
-        </a>
+      <div class="sec-head"><span class="eyebrow">How Pay Verify works</span><h2>Set up in fifteen minutes. No software to install.</h2></div>
+      <div class="grid g4 steps">{steps.map((s) => <div class="step"><span class="step-n">{s.n}</span><h3>{s.t}</h3><p class="muted">{s.d}</p></div>)}</div>
+      <div class="honest">
+        <h3>Honest about what “prevent” means</h3>
+        <p>Anvi never touches your money, so it can't physically stop someone from paying through net banking. It prevents fraud by holding payments inside your approval workflow, by screening the bank upload file before release, and — where your bank supports it — by making the owner the approver. If a payment slips through, the next morning's statement check flags it within the hours when money can still be frozen.</p>
       </div>
     </div>
   </section>
 
-  <section class="band tight" style="padding-top:0;">
-    <div class="wrap"><CtaBand /></div>
+  <section class="band dark">
+    <div class="wrap why">
+      <div><span class="eyebrow">Why Anvi</span><h2>Built for how Indian businesses actually pay.</h2></div>
+      <ul class="checks why-list">
+        <li>Works with Tally and Zoho exports, GSTIN/PAN checks, IFSC lookups and bank upload files</li>
+        <li>Alerts on WhatsApp and email — approvals only with a passkey, never by reply</li>
+        <li>Your data stays in India (AWS Mumbai), bank account numbers encrypted with a dedicated key</li>
+        <li>Tamper-evident activity log, anchored daily to write-once storage — evidence for your bank, police and insurer</li>
+        <li>Delivered with your CA or IT partner, billed in rupees, cancel any month</li>
+      </ul>
+    </div>
   </section>
+
+  <section class="band tight"><div class="wrap"><CtaBand title="Find out what attackers can see — free." text="Run the Exposure Check on your domain, then start a 14-day trial of Watch and Pay Verify. No card needed." primary={{ href: "/check", label: "Free Exposure Check" }} secondary={{ href: "/pricing", label: "See pricing" }} /></div></section>
 
   <style>
-    .hero { background:
-        radial-gradient(900px 480px at 90% 0%, rgba(78,195,167,.20), transparent 60%),
-        radial-gradient(700px 420px at 0% 100%, rgba(91,20,60,.55), transparent 60%),
-        linear-gradient(125deg, #061326 0%, #10284A 55%, #1F3A5C 100%);
-      color:#CBD5E1; padding:80px 0 96px; }
-    .hero-grid { display:grid; grid-template-columns:1.05fr .95fr; gap:56px; align-items:center; }
-    .hero h1 { color:#fff; font-size:clamp(2.2rem, 4.6vw, 3.6rem); margin:0 0 18px; }
-    .hero-sub { font-size:1.12rem; color:#CBD5E1; margin:0 0 28px; max-width:600px; }
-    .hero-cta { display:flex; gap:12px; flex-wrap:wrap; }
-    .hero-points { list-style:none; padding:0; margin:32px 0 0; display:grid; gap:10px; font-size:14.5px; color:#E2E8F0; }
-    .hero-points li { display:flex; gap:10px; align-items:center; }
-    .hero-points svg { color:var(--glow); flex:none; }
-    @media (max-width:980px){ .hero-grid { grid-template-columns:1fr; gap:40px; } .hero { padding:56px 0 64px; } }
-
-    .proof { background:#fff; border-bottom:1px solid var(--border); }
-    .proof-grid { display:grid; grid-template-columns:repeat(4,1fr); }
-    .proof-item { padding:32px 24px; border-left:1px solid var(--border); display:flex; flex-direction:column; gap:6px; }
-    .proof-item:first-child { border-left:none; padding-left:0; }
-    .proof-item strong { font-family:"Space Grotesk",sans-serif; font-size:2.1rem; color:var(--ink); line-height:1; }
-    .proof-item span { font-size:14px; color:var(--muted); }
-    .proof-note { margin:0; padding:0 0 18px; font-size:12.5px; color:var(--subtle); }
-    @media (max-width:900px){ .proof-grid { grid-template-columns:1fr 1fr; } .proof-item { border-left:none; padding:22px 0; border-top:1px solid var(--border); } .proof-item:nth-child(-n+2) { border-top:none; } }
-
+    .hero { background: radial-gradient(900px 480px at 90% 0%, rgba(78,195,167,.2), transparent 60%), radial-gradient(700px 420px at 0% 100%, rgba(91,20,60,.5), transparent 60%), linear-gradient(125deg,#061326 0%,#10284A 55%,#1F3A5C 100%); color:#CBD5E1; padding:80px 0 96px; }
+    .hero-grid { display:grid; grid-template-columns:1.1fr .9fr; gap:56px; align-items:center; }
+    @media (max-width:980px){ .hero-grid { grid-template-columns:1fr; } .hero { padding:56px 0 64px; } }
+    .hero h1 { color:#fff; font-size:clamp(2.1rem,4.4vw,3.4rem); margin:0 0 18px; }
+    .hero-sub { font-size:1.1rem; max-width:620px; margin:0 0 26px; }
+    .hero-check { display:flex; gap:10px; max-width:560px; flex-wrap:wrap; }
+    .hero-check input { flex:1; min-width:200px; font-size:16px; padding:13px 14px; border-radius:10px; border:1px solid rgba(255,255,255,.3); }
+    .hero-small { font-size:13px; color:#94A3B8; margin-top:10px; }
+    .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+    .hero-card { background:#fff; color:var(--text); border-radius:16px; overflow:hidden; box-shadow:0 30px 70px rgba(0,0,0,.35); }
+    .hc-head { background:#FFF7ED; color:#9A3412; font-weight:700; padding:12px 18px; font-size:14px; }
+    .hc-body { padding:18px; display:grid; gap:8px; font-size:14.5px; }
+    .hc-body strong { font-size:1.15rem; color:var(--ink); }
+    .hc-body ul { margin:0; padding-left:18px; color:#991B1B; }
+    .hc-body em { color:var(--muted); font-size:13.5px; }
+    .hc-btns { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:6px; }
+    .hc-ok, .hc-no { text-align:center; padding:10px; border-radius:9px; font-weight:700; font-size:14px; }
+    .hc-ok { background:var(--accent); color:#fff; } .hc-no { border:1px solid #CBD5E1; }
     .tile .ico.risk { background:#FEF2F2; color:var(--danger); }
     .tile-k { font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--accent); }
-    .tile-dark { background:linear-gradient(140deg, var(--ink), var(--navy)); border-color:transparent; justify-content:flex-end; }
-    .tile-dark h3 { color:#fff; } .tile-dark p { color:#CBD5E1; } .tile-dark .tile-k, .tile-dark .textlink { color:var(--glow); }
-    a.tile-dark:hover { border-color:var(--glow); }
-
-    .step { border-top:3px solid var(--accent); padding-top:20px; }
-    .step-n { font-family:"Space Grotesk",sans-serif; font-weight:700; color:var(--accent); font-size:14px; letter-spacing:.1em; }
-    .step h3 { margin-top:8px; }
-
-
-    .fw { display:grid; grid-template-columns:1fr 1.2fr; gap:40px; align-items:center; }
-    .fw-list { list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:10px; }
-    .fw-list li { border:1px solid var(--border); background:var(--surface); border-radius:999px; padding:8px 16px; font-weight:600; font-size:14px; color:var(--ink); }
-    @media (max-width:900px){ .fw { grid-template-columns:1fr; gap:20px; } }
-    .svc { padding:32px; }
+    .offer.featured { border:2px solid var(--accent); box-shadow:var(--shadow-lg); }
+    .step { border-top:3px solid var(--accent); padding-top:18px; }
+    .step-n { font-family:"Space Grotesk",sans-serif; font-weight:700; color:var(--accent); letter-spacing:.1em; }
+    .honest { margin-top:36px; background:var(--surface); border-left:4px solid var(--glow); border-radius:0 12px 12px 0; padding:20px 24px; }
+    .honest p { margin:0; color:var(--muted); }
+    .why { display:grid; grid-template-columns:1fr 1.2fr; gap:48px; align-items:start; }
+    @media (max-width:900px){ .why { grid-template-columns:1fr; gap:20px; } }
+    .why-list li { color:#E2E8F0; }
   </style>
 </Base>

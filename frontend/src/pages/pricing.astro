@@ -1,0 +1,51 @@
+---
+import Base from "../layouts/Base.astro";
+import FixPacks from "../components/trust/FixPacks.jsx";
+import "../styles/trust-app.css";
+const plans = [
+  { k: "watch_starter", n: "Watch Starter", p: 999, f: ["1 domain, daily checks", "Deep checks after ownership proof", "WhatsApp & email alerts", "3 team members"] },
+  { k: "watch_business", n: "Watch Business", p: 2499, f: ["5 domains incl. supplier lookalikes", "Daily + deep checks", "WhatsApp & email alerts", "10 team members"] },
+  { k: "pv_starter", n: "Pay Verify Starter", p: 1499, f: ["Up to 100 vendors", "Bank-change holds & passkey approvals", "Payment-run & statement checks", "1 domain, weekly checks"] },
+  { k: "pv_growth", n: "Pay Verify Growth", p: 4999, f: ["Up to 500 vendors", "Everything in Starter", "Daily domain checks", "15 team members"] },
+  { k: "shield", n: "Business Shield", p: 5999, best: true, f: ["Watch Business + Pay Verify Growth", "5 domains, 500 vendors", "Monthly protection report", "15 team members"] },
+  { k: "pv_pro", n: "Pay Verify Pro", p: 9999, f: ["Up to 3,000 vendors", "3 domains, daily checks", "50 team members", "Priority support"] },
+];
+---
+<Base full title="Pricing — Watch, Pay Verify, fix packs | Anvi Innovate"
+  description="Simple monthly plans in rupees: Watch from ₹999, Pay Verify from ₹1,499, Business Shield ₹5,999. 14-day free trial, cancel any month. One-time fix packs.">
+  <section class="page-hero on-dark slim">
+    <div class="wrap">
+      <span class="eyebrow">Pricing</span>
+      <h1>Priced for growing businesses. Billed monthly in rupees.</h1>
+      <p class="lede">14-day free trial of everything. No card to start. Cancel any month. Prices exclude GST.</p>
+    </div>
+  </section>
+  <section class="band white">
+    <div class="wrap">
+      <div class="ta-plans">
+        {plans.map((x) => (
+          <div class={`ta-plan ${x.best ? "cur" : ""}`}>
+            {x.best && <span class="pill">Best value</span>}
+            <h3>{x.n}</h3>
+            <div class="ta-price">₹{x.p.toLocaleString("en-IN")}<span>/month</span></div>
+            <ul>{x.f.map((i) => <li>{i}</li>)}</ul>
+            <a class="btn btn-sm btn-primary" href="/app/#billing">Start free trial</a>
+          </div>
+        ))}
+      </div>
+      <p class="muted" style="font-size:14px;">CA and IT partners: client workspaces at partner rates with a recurring share. <a href="/contact?topic=partnership#form">Talk to us</a>.</p>
+    </div>
+  </section>
+  <section class="band" id="fixpacks">
+    <div class="wrap">
+      <div class="sec-head"><span class="eyebrow">Fix packs</span><h2>One-time, fixed-price fixes.</h2><p class="lede">We do the work; you get a before/after Exposure Check as proof.</p></div>
+      <FixPacks client:only="react" />
+    </div>
+  </section>
+  <section class="band white">
+    <div class="wrap">
+      <div class="sec-head"><span class="eyebrow">AI Production Assurance</span><h2>Fixed-price services for teams using AI.</h2></div>
+      <p>From ₹50,000 for an AI security exposure scan to ₹3–8 lakh for a CERT-In / DPDP evidence pack, and ₹1.5–4 lakh/month for managed assurance. <a href="/ai-assurance">See all services</a>.</p>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,27 @@
+{
+  "name": "anvi-trust",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Anvi Trust services: Exposure Check, Watch (domain monitoring) and Pay Verify (payment-fraud gate). Serverless, ap-south-1.",
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@simplewebauthn/server": "14.1.0",
+    "fast-xml-parser": "5.12.1"
+  },
+  "devDependencies": {
+    "@aws-sdk/client-dynamodb": "^3.1183.0",
+    "@aws-sdk/client-kms": "^3.1183.0",
+    "@aws-sdk/client-s3": "^3.1183.0",
+    "@aws-sdk/client-ses": "^3.1183.0",
+    "@aws-sdk/client-sqs": "^3.1183.0",
+    "@aws-sdk/client-ssm": "^3.1183.0",
+    "@aws-sdk/lib-dynamodb": "^3.1183.0",
+    "esbuild": "0.28.2"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

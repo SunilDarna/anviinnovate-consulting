@@ -14,71 +14,64 @@ export const company = {
 // Primary navigation (mega menus). Used by Base.astro for desktop + mobile.
 export const menus = [
   {
-    label: "Platform",
+    label: "Products",
     cols: [
-      { h: "AegisGate", items: [
-        { href: "/platform", t: "Platform overview", d: "Runtime trust layer for LLMs, agents and MCP" },
-        { href: "/platform#architecture", t: "Architecture", d: "Drop-in proxy or sidecar, inside your VPC" },
-        { href: "/platform#pricing", t: "Editions & pricing", d: "Self-hosted from $149" },
-        { href: "/#sandbox", t: "Live sandbox", d: "Run an attack payload in your browser" },
+      { h: "Protect your business", items: [
+        { href: "/check", t: "Free Exposure Check", d: "See what attackers see — graded in 15 seconds" },
+        { href: "/business-shield#watch", t: "Watch", d: "Daily domain & email-spoofing monitoring" },
+        { href: "/business-shield#pay-verify", t: "Pay Verify", d: "Stop boss & bank-change scams before payment" },
+        { href: "/business-shield", t: "Business Shield", d: "Watch + Pay Verify in one plan" },
       ]},
-      { h: "Modules", items: [
-        { href: "/platform#kya", t: "KYA agent identity", d: "Signed mandates per agent" },
-        { href: "/platform#firewall", t: "Action & taint firewall", d: "Deterministic tool-call policy" },
-        { href: "/platform#vault", t: "Sidecar & PII vault", d: "Reversible secret and PII masking" },
-        { href: "/platform#recorder", t: "Flight recorder", d: "Hash-chained audit evidence" },
-        { href: "/platform#mcp", t: "MCP schema pinning", d: "Stop tool poisoning and drift" },
+      { h: "Buy", items: [
+        { href: "/pricing", t: "Plans & pricing", d: "From ₹999/month, 14-day free trial" },
+        { href: "/pricing#fixpacks", t: "Fix packs", d: "DMARC, website shield, M365/Google hardening" },
+        { href: "/app/", t: "Sign in to the app" },
       ]},
     ],
-    feature: { href: "/#sandbox", k: "Try it now", t: "Watch AegisGate block a prompt injection", d: "Five preset attacks, no sign-up." },
+    feature: { href: "/check", k: "Free", t: "Check your domain now", d: "Email spoofing, lookalike domains, exposed services." },
   },
   {
-    label: "Solutions",
+    label: "AI Assurance",
     cols: [
-      { h: "By risk", items: [
-        { href: "/solutions#prompt-injection", t: "Prompt injection & jailbreaks" },
-        { href: "/solutions#data-leakage", t: "Secrets & PII leakage" },
-        { href: "/solutions#agent-actions", t: "Unsafe agent actions" },
-        { href: "/solutions#mcp", t: "MCP tool poisoning" },
-        { href: "/solutions#token-spend", t: "Runaway token spend" },
+      { h: "Fixed-price services", items: [
+        { href: "/ai-assurance#value-audit", t: "AI Value Audit", d: "Which AI projects to scale, fix or stop" },
+        { href: "/ai-assurance#readiness", t: "Data & RAG readiness", d: "Sources, permissions, quality" },
+        { href: "/ai-assurance#quality", t: "Quality & evaluation", d: "Tests that catch hallucinations before users do" },
+        { href: "/ai-assurance#cost", t: "Cost & quality audit", d: "Lower LLM bills, measured" },
       ]},
-      { h: "By requirement", items: [
-        { href: "/solutions#audit", t: "AI audit evidence" },
-        { href: "/solutions#compliance", t: "EU AI Act readiness" },
-        { href: "/solutions#compliance", t: "ISO/IEC 42001 alignment" },
-        { href: "/solutions#compliance", t: "India DPDP Act" },
+      { h: "Security & compliance", items: [
+        { href: "/ai-assurance#security", t: "AI security exposure scan", d: "Prompt injection, agents, MCP" },
+        { href: "/ai-assurance#compliance", t: "CERT-In / DPDP evidence pack", d: "For your empanelled auditor" },
+        { href: "/ai-assurance#retainer", t: "Managed AI Assurance", d: "Monthly retainer" },
       ]},
     ],
-    feature: { href: "/solutions", k: "Solutions", t: "Map each AI risk to a control", d: "What fails, how AegisGate stops it, what evidence you keep." },
+    feature: { href: "https://security.anviinnovate.com/guides/cert-in-ai-audit-agentic-controls/", k: "Guide", t: "CERT-In AI audit checklist for agents & MCP", d: "What §9.7 asks for and the evidence auditors expect." },
   },
   {
     label: "Services",
     cols: [
       { h: "Engineering", items: [
         { href: "/clients", t: "Forward Deployed AI Engineers", d: "AI-native engineers embedded in your team" },
-        { href: "/services#deployment", t: "AegisGate deployment", d: "Hardening, policy design, rollout" },
         { href: "/services/hire-train-deploy", t: "Engagement models", d: "Contract, C2H, hire-train-deploy" },
-      ]},
-      { h: "Commercial", items: [
-        { href: "/services#automation", t: "Automation & tools", d: "Demo engine, n8n packs, custom builds" },
         { href: "/commercials", t: "Commercials", d: "How engagements are priced" },
+      ]},
+      { h: "Partners", items: [
+        { href: "/business-shield#partners", t: "CA & IT partner programme", d: "Protect your clients, earn recurring share" },
+        { href: "/partners", t: "Engineering partner network" },
         { href: "/commitments", t: "Our commitments" },
       ]},
     ],
-    feature: { href: "/clients", k: "Hiring?", t: "Request AI engineers", d: "Shortlist in one business day. You interview everyone." },
   },
   {
     label: "Resources",
     cols: [
       { h: "Learn", items: [
         { href: "https://security.anviinnovate.com", t: "Security Hub", d: "Free labs, guides, videos & decks" },
-        { href: "https://security.anviinnovate.com/guides/cert-in-ai-audit-agentic-controls/", t: "CERT-In AI audit checklist" },
-        { href: "/#sandbox", t: "Live sandbox" },
+        { href: "https://security.anviinnovate.com/guides/", t: "Guides" },
         { href: "/faq", t: "FAQ" },
-        { href: "/platform#compare", t: "AegisGate vs. enterprise suites" },
       ]},
       { h: "Trust", items: [
-        { href: "/trust", t: "Trust Center", d: "Data handling, architecture, frameworks" },
+        { href: "/trust", t: "Trust Center", d: "How we protect your data" },
         { href: "/security", t: "Security & disclosure", d: "Report a vulnerability" },
         { href: "/privacy", t: "Privacy policy" },
       ]},
@@ -89,7 +82,6 @@ export const menus = [
     cols: [
       { h: "Anvi Innovate", items: [
         { href: "/about", t: "About us" },
-        { href: "/partners", t: "Partners" },
         { href: "/vendor", t: "Vendor onboarding" },
         { href: "/contact", t: "Contact" },
       ]},

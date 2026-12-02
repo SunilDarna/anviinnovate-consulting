@@ -2,14 +2,14 @@
 import Base from "../layouts/Base.astro";
 
 const groups = [
-  { h: "AegisGate", items: [
-    ["What is AegisGate?", "A runtime security layer for enterprise AI. It sits between your applications and the models and tools they call, blocking prompt injection, masking secrets and personal data, enforcing what agents are allowed to do, and recording every decision in a tamper-evident log."],
-    ["Where does it run?", "Inside your own VPC, as a proxy container or a sidecar. Your prompts, responses and logs stay in infrastructure you control; Anvi Innovate does not receive your AI traffic."],
-    ["Do we need to change our code?", "No. Point your OpenAI-compatible base URL at AegisGate, or run it as a sidecar. Your application keeps calling the same API."],
-    ["Which models and tools does it support?", "OpenAI-compatible APIs, including OpenAI, Anthropic and Gemini through compatible endpoints, self-hosted models behind an OpenAI-style API, and Model Context Protocol (MCP) tool servers."],
-    ["How much does it cost?", "Self-hosted starts from $149. Guided deployment in your environment is a one-time $499–$2,500 depending on scope. Enterprise terms are quoted per engagement. Every price is confirmed in a written quote."],
-    ["Will it make us compliant with the EU AI Act or ISO/IEC 42001?", "No product does that on its own. AegisGate provides runtime controls and evidence that support those frameworks; your governance programme decides how they're used. Anvi Innovate does not currently hold SOC 2 or ISO 27001 certification."],
-    ["Is the sandbox on the homepage the real product?", "It is a browser-side simulation of AegisGate verdicts so you can see the format. Nothing you type is sent anywhere. Book a demo to see the real runtime on your stack."],
+  { h: "Watch & Pay Verify", items: [
+    ["What is Pay Verify?", "A payment gate for finance teams. New payees, changed vendor bank details and urgent payment requests are held until an owner approves with a passkey on their phone. It also screens bank upload files before release and checks statements for payments to unverified payees."],
+    ["Does Anvi move or hold our money?", "No. Anvi never touches funds and never asks for banking passwords or OTPs. It works on your vendor list, payment files and statements, and holds payments inside your approval workflow."],
+    ["Why a passkey instead of an OTP or WhatsApp reply?", "Boss scams often hijack WhatsApp or email accounts. A passkey uses your phone's fingerprint or face unlock and is bound to the exact payment, so a hijacked chat or mailbox can't approve anything."],
+    ["Does it work with Tally and Zoho?", "Yes. Import your vendor list from a Tally ledger XML export or any CSV (including Zoho Books exports). Payment runs and statements are uploaded as CSV files from your bank."],
+    ["Where is our data stored?", "In AWS Mumbai (ap-south-1). Bank account numbers are encrypted with a dedicated key and compared using keyed fingerprints. We act as your data processor under the DPDP Act."],
+    ["What does Watch check?", "Email spoofing protection (SPF, DKIM, DMARC), lookalike domains, certificate and website security, and services exposed in public scan indexes. After you prove domain ownership with a DNS record, it also checks for exposed files like .env and .git."],
+    ["How much does it cost?", "Watch from ₹999/month, Pay Verify from ₹1,499/month, Business Shield ₹5,999/month, plus GST. 14-day free trial, no card, cancel any month."],
   ]},
   { h: "Hiring engineers", items: [
     ["Do I interview before anyone starts?", "Always. We shortlist; you interview and decide. Nobody joins your team without your yes."],
@@ -36,7 +36,7 @@ const faqLd = {
   }))),
 };
 ---
-<Base title="FAQ — AegisGate & AI Engineers | Anvi Innovate" description="Answers about AegisGate AI runtime security — deployment, pricing, models and compliance — and about hiring Forward Deployed AI Engineers through Anvi Innovate.">
+<Base title="FAQ — Watch, Pay Verify & AI services | Anvi Innovate" description="Answers about Pay Verify, Watch, data protection and pricing — and about hiring Forward Deployed AI Engineers through Anvi Innovate.">
   <Fragment slot="hero">
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>FAQ</span></nav>
     <h1>Frequently asked questions</h1>

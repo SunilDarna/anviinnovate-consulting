@@ -38,6 +38,12 @@ jobs:
       - run: sam deploy --no-confirm-changeset --no-fail-on-empty-changeset --parameter-overrides HostedZoneId=${{ steps.hz.outputs.id }}
         working-directory: infra
 
+      # Anvi Trust backend (ap-south-1): tests, bundle and deploy
+      - run: npm ci --no-audit --no-fund && npm test
+        working-directory: services/trust
+      - run: PATH="$PWD/../../services/trust/node_modules/.bin:$PATH" sam build && sam deploy --region ap-south-1 --no-confirm-changeset --no-fail-on-empty-changeset
+        working-directory: infra/trust
+
       # Read stack outputs
       - id: out
         run: |
@@ -56,6 +62,7 @@ jobs:
         env:
           PUBLIC_GOOGLE_CLIENT_ID: ${{ secrets.PUBLIC_GOOGLE_CLIENT_ID }}
           PUBLIC_API_BASE: ${{ steps.out.outputs.api }}
+          PUBLIC_TRUST_API: https://trust-api.anviinnovate.com
       - run: aws s3 cp frontend/dist/_astro s3://${{ steps.out.outputs.bucket }}/_astro --recursive --cache-control "public,max-age=31536000,immutable"
       - run: aws s3 cp frontend/dist s3://${{ steps.out.outputs.bucket }} --recursive --exclude "_astro/*" --cache-control "no-cache"
       - run: aws s3 sync frontend/dist s3://${{ steps.out.outputs.bucket }} --delete --size-only

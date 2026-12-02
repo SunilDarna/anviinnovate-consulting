@@ -9,12 +9,12 @@ import { sendEmail } from "../lib/ses.mjs";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const TOPICS = {
-  demo: "AegisGate architecture demo",
-  pricing: "AegisGate pricing & deployment",
+  demo: "Product walkthrough (Watch / Pay Verify)",
+  pricing: "Pricing, plans & invoicing",
   incident: "AI security concern / incident",
   engineers: "Forward Deployed AI Engineers",
-  automation: "Automation & tools",
-  partnership: "Partnership or reseller",
+  automation: "AI Production Assurance services",
+  partnership: "CA / IT partner programme",
   press: "Press & analyst",
   other: "Something else",
 };

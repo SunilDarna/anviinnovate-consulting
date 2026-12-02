@@ -14,6 +14,9 @@ export default defineConfig({
     "/candidates": "/clients",
     "/candidates/apply": "/clients",
     "/training": "/clients",
-    "/ai-security": "/platform",
+    "/ai-security": "/ai-assurance",
+    "/platform": "/ai-assurance",
+    "/solutions": "/ai-assurance",
+    "/services": "/ai-assurance",
   },
 });

@@ -3,10 +3,11 @@ import AuthStatus from "../components/AuthStatus.jsx";
 import ParticleBackground from "../components/ParticleBackground.jsx";
 import { company, menus } from "../data/company.js";
 const {
-  title = "Anvi Innovate — AI Runtime Security & Forward Deployed AI Engineering",
-  description = "AegisGate is the neutral trust and security layer for enterprise AI: runtime protection for LLMs, agents and MCP tools inside your own VPC. Plus Forward Deployed AI Engineers.",
+  title = "Anvi Innovate — Stop payment fraud and AI-powered scams before the money leaves",
+  description = "Anvi Innovate protects growing businesses from boss scams, bank-detail fraud and email impersonation — and helps companies get AI into production safely. Free Exposure Check.",
   bg = false,
   full = false,
+  noindex = false,
 } = Astro.props;
 const canonical = new URL(Astro.url.pathname, "https://anviinnovate.com").href;
 const path = Astro.url.pathname.replace(/\/$/, "") || "/";
@@ -28,6 +29,7 @@ const orgLd = {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <meta name="theme-color" content="#061326" />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/favicon.svg" />
@@ -290,9 +292,9 @@ const orgLd = {
 
     <div class="utility" role="region" aria-label="Quick links">
       <div class="wrap">
-        <span class="u-tag">AegisGate — runtime security for LLMs, agents &amp; MCP</span>
+        <span class="u-tag">Verify before you trust — payment & email security for growing businesses</span>
         <div class="u-right">
-          <a class="alert" href="/contact?topic=incident#form"><span class="dot" aria-hidden="true"></span>AI security concern?</a>
+          <a class="alert" href="/contact?topic=incident#form"><span class="dot" aria-hidden="true"></span>Fraud or security concern?</a>
           <a class="u-hide" href="/trust">Trust Center</a>
           <a class="u-hide" href="/contact">Contact</a>
           <span class="auth"><AuthStatus client:idle /></span>
@@ -342,8 +344,8 @@ const orgLd = {
           </ul>
         </nav>
         <div class="actions">
-          <a class="btn btn-ghost btn-sm hide-md" href="/#sandbox">Try the sandbox</a>
-          <a class="btn btn-primary btn-sm" href="/contact?topic=demo#form">Book a demo</a>
+          <a class="btn btn-ghost btn-sm hide-md" href="/app/">Open app</a>
+          <a class="btn btn-primary btn-sm" href="/check">Free Exposure Check</a>
         </div>
         <button id="navToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileNav">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
@@ -357,8 +359,8 @@ const orgLd = {
           </details>
         ))}
         <div class="m-cta">
-          <a class="btn btn-primary" href="/contact?topic=demo#form">Book a demo</a>
-          <a class="btn btn-ghost" href="/#sandbox">Try the sandbox</a>
+          <a class="btn btn-primary" href="/check">Free Exposure Check</a>
+          <a class="btn btn-ghost" href="/app/">Open app</a>
         </div>
       </nav>
     </header>
@@ -373,20 +375,20 @@ const orgLd = {
     </main>
 
     <div class="side-tabs" aria-label="Get help">
-      <a class="t-sec" href="/contact?topic=incident#form">Security concern?</a>
+      <a class="t-sec" href="/contact?topic=incident#form">Fraud or security concern?</a>
       <a class="t-con" href="/contact">Contact us</a>
     </div>
     <nav class="m-bar" aria-label="Quick actions">
       <a class="mb-sec" href="/contact?topic=incident#form">Security help</a>
       <a href={`mailto:${company.email}`}>Email us</a>
-      <a class="mb-demo" href="/contact?topic=demo#form">Book a demo</a>
+      <a class="mb-demo" href="/check">Free check</a>
     </nav>
 
     <footer class="site">
       <div class="wrap top">
         <div class="brand">
           <a class="logo" href="/"><img src="/logo.svg" width="40" height="24" alt="" /> Anvi Innovate</a>
-          <p>The neutral trust and security layer for enterprise AI — plus the engineers who take AI from demo to production.</p>
+          <p>Verify before you trust: we watch your exposure, verify every risky payment and keep a tamper-evident record — and we help companies get AI into production safely.</p>
           <p class="contact-line">
             <a href={`mailto:${company.email}`}>{company.email}</a>
             {company.phone && <><br /><a href={`tel:${company.phone.replace(/\s/g, "")}`}>{company.phone}</a></>}
@@ -394,29 +396,28 @@ const orgLd = {
           <p style="font-size:13px;">Replies within {company.replySla}. Security concerns: {company.incidentSla}.</p>
         </div>
         <div>
-          <h4>Platform</h4>
+          <h4>Products</h4>
           <ul>
-            <li><a href="/platform">AegisGate overview</a></li>
-            <li><a href="/platform#architecture">Architecture</a></li>
-            <li><a href="/platform#pricing">Editions &amp; pricing</a></li>
-            <li><a href="/#sandbox">Live sandbox</a></li>
-            <li><a href="https://security.anviinnovate.com">Security Hub</a></li>
+            <li><a href="/check">Free Exposure Check</a></li>
+            <li><a href="/business-shield#watch">Watch</a></li>
+            <li><a href="/business-shield#pay-verify">Pay Verify</a></li>
+            <li><a href="/pricing">Pricing</a></li>
           </ul>
         </div>
         <div>
-          <h4>Solutions</h4>
+          <h4>AI Assurance</h4>
           <ul>
-            <li><a href="/solutions#prompt-injection">Prompt injection</a></li>
-            <li><a href="/solutions#data-leakage">Data leakage</a></li>
-            <li><a href="/solutions#agent-actions">Agent actions</a></li>
-            <li><a href="/solutions#compliance">Compliance</a></li>
+            <li><a href="/ai-assurance">Overview</a></li>
+            <li><a href="/ai-assurance#security">AI security scan</a></li>
+            <li><a href="/ai-assurance#compliance">CERT-In / DPDP pack</a></li>
+            <li><a href="https://security.anviinnovate.com">Security Hub</a></li>
           </ul>
         </div>
         <div>
           <h4>Services</h4>
           <ul>
             <li><a href="/clients">AI engineers</a></li>
-            <li><a href="/services">All services</a></li>
+            <li><a href="/business-shield#partners">CA partners</a></li>
             <li><a href="/services/hire-train-deploy">Engagement models</a></li>
             <li><a href="/commercials">Commercials</a></li>
           </ul>

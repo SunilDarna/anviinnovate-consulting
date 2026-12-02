@@ -3,79 +3,59 @@ import Base from "../layouts/Base.astro";
 import CtaBand from "../components/CtaBand.astro";
 import Icon from "../components/Icon.astro";
 import { company } from "../data/company.js";
-
-const pillars = [
-  { icon: "cloud", t: "Your data stays with you", d: "AegisGate runs in your VPC. Prompts, responses, redaction vaults and the flight recorder stay in infrastructure you control. Anvi Innovate does not receive your AI traffic." },
-  { icon: "eye", t: "Deterministic, inspectable policy", d: "Action and tool-call decisions are made by readable rules, not an opaque model, so your security team can review, test and version them." },
-  { icon: "file", t: "Evidence you own", d: "Hash-chained logs live in your environment. You can verify the chain without us, and export it to your SIEM or evidence repository." },
-  { icon: "lock", t: "Least data by design", d: "Secrets and personal data are masked before they reach a model provider. Logs record categories and counts, not raw values." },
+const controls = [
+  { icon: "cloud", t: "Data stays in India", d: "Watch and Pay Verify run in AWS Mumbai (ap-south-1). Customer records, vendor lists and audit logs are stored there, encrypted at rest." },
+  { icon: "lock", t: "Bank accounts encrypted with a dedicated key", d: "Account numbers are encrypted field-by-field with a dedicated AWS KMS key. Day-to-day matching uses keyed fingerprints, so most operations never decrypt them." },
+  { icon: "key", t: "Passkey approvals", d: "Approvals require a WebAuthn passkey (fingerprint or face) bound to the exact payment. Optional two-person rule. Alerts never accept approval by reply." },
+  { icon: "file", t: "Tamper-evident audit log", d: "Every action is written to a per-organisation SHA-256 hash chain. Each day the chain heads are written to S3 Object Lock storage that can't be altered for 400 days." },
+  { icon: "eye", t: "Passive scanning by default", d: "The Exposure Check only reads public DNS, one homepage request, the TLS certificate and public scan indexes. Deeper checks run only after you prove domain ownership." },
+  { icon: "users", t: "Least privilege", d: "Roles (owner, admin, accountant, CA, viewer) limit what each person can do. We never ask for banking passwords, OTPs or mailbox passwords." },
 ];
 ---
-<Base full title="Trust Center — Anvi Innovate"
-  description="How Anvi Innovate and AegisGate handle your data: deployment in your VPC, deterministic policy, owned audit evidence, framework alignment and how to request a security review.">
+<Base full title="Trust Center — how Anvi protects your data | Anvi Innovate"
+  description="How Anvi Innovate protects customer data: storage in India, KMS field encryption for bank accounts, passkey approvals, tamper-evident audit logs and passive scanning.">
   <section class="page-hero on-dark">
     <div class="wrap">
       <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>Trust Center</span></nav>
       <span class="eyebrow">Trust Center</span>
       <h1>Security you can verify, not just believe.</h1>
-      <p class="lede">How AegisGate handles your data, what we do and don't claim, and how to run your vendor review with us.</p>
-      <div class="actions">
-        <a class="btn btn-glow" href="/contact?topic=demo#form">Request a security review <span class="arrow"></span></a>
-        <a class="btn btn-outline-light" href="/security">Report a vulnerability</a>
-      </div>
+      <p class="lede">What we store, where, how it's protected — and what we don't claim.</p>
+      <div class="actions"><a class="btn btn-glow" href="/contact?topic=demo#form">Request a security review</a><a class="btn btn-outline-light" href="/security">Report a vulnerability</a></div>
     </div>
   </section>
-
   <section class="band white">
     <div class="wrap">
-      <div class="sec-head"><span class="eyebrow">Product principles</span><h2>Built so you don't have to trust us with your data.</h2></div>
-      <div class="grid g2">
-        {pillars.map((p) => (
-          <div class="tile"><span class="ico"><Icon name={p.icon} /></span><h3>{p.t}</h3><p>{p.d}</p></div>
-        ))}
-      </div>
+      <div class="sec-head"><span class="eyebrow">Controls in place</span><h2>How Watch and Pay Verify protect your data.</h2></div>
+      <div class="grid g3">{controls.map((c) => <div class="tile"><span class="ico"><Icon name={c.icon} /></span><h3>{c.t}</h3><p>{c.d}</p></div>)}</div>
     </div>
   </section>
-
   <section class="band">
     <div class="wrap two-col">
       <div>
-        <span class="eyebrow">Frameworks</span>
-        <h2>Alignment, stated plainly.</h2>
-        <p class="muted">AegisGate provides controls and evidence that support the OWASP Top 10 for LLM Applications, the EU AI Act, ISO/IEC 42001, NIST AI RMF, India's DPDP Act and SOC 2 programmes.</p>
-        <p class="muted">Anvi Innovate does not currently hold third-party certifications such as SOC 2 or ISO 27001. We will say so in every security questionnaire, and we'll update this page when that changes.</p>
-        <a class="textlink" href="/solutions#compliance">See the framework mapping <span class="arrow"></span></a>
+        <span class="eyebrow">What we don't claim</span>
+        <h2>Plainly stated.</h2>
+        <p class="muted">Anvi Innovate does not currently hold SOC 2 or ISO 27001 certification. We say so in every security questionnaire and will update this page when that changes.</p>
+        <p class="muted">Our AI Assurance evidence packs help you prepare for CERT-In, DPDP and ISO/IEC 42001 audits; they don't make you compliant or certified on their own.</p>
       </div>
       <div class="card">
-        <h3>For your vendor review</h3>
-        <ul class="checks" style="margin-top:14px;">
-          <li>Architecture and data-flow walkthrough for your security team</li>
-          <li>Answers to your security questionnaire</li>
-          <li>Mutual NDA before any technical deep-dive</li>
-          <li>Deployment runbook and policy defaults</li>
+        <h3>Data protection (DPDP Act)</h3>
+        <ul class="checks" style="margin-top:12px;">
+          <li>We act as your data processor for vendor and payment data you upload</li>
+          <li>Only the minimum needed: masked account numbers in screens and alerts, no raw accounts in logs</li>
+          <li>Exposure Check reports expire after 30 days; lead details only with your consent</li>
+          <li>Data processing agreement available on request</li>
         </ul>
-        <a class="btn btn-primary" href="/contact?topic=demo#form" style="margin-top:20px;">Start a review <span class="arrow"></span></a>
       </div>
     </div>
   </section>
-
   <section class="band white">
     <div class="wrap two-col">
-      <div>
-        <span class="eyebrow">This website</span>
-        <h2>What we collect here</h2>
-        <p class="muted">When you use anviinnovate.com we collect only what you give us: contact-form details and, if you sign in, your Google account name, email and profile picture. It is stored on Amazon Web Services and used to respond to you and run your account. We don't sell it. Details are in our <a href="/privacy">privacy policy</a>.</p>
-      </div>
-      <div>
-        <span class="eyebrow">Company</span>
-        <h2>Who we are</h2>
-        <p class="muted">{company.name} is a {company.registration}. Questions about this page: <a href={`mailto:${company.email}`}>{company.email}</a>.</p>
-      </div>
+      <div><span class="eyebrow">This website</span><h2>What we collect here</h2>
+        <p class="muted">Contact-form and Exposure Check details you choose to give us, and — if you sign in — your Google account name, email and picture. Stored on AWS and used to respond to you and run your account. We don't sell it. See our <a href="/privacy">privacy policy</a>.</p></div>
+      <div><span class="eyebrow">Company</span><h2>Who we are</h2><p class="muted">{company.name} is a {company.registration}. Questions: <a href={`mailto:${company.email}`}>{company.email}</a>.</p></div>
     </div>
   </section>
-
-  <section class="band tight"><div class="wrap"><CtaBand title="Running a vendor security review?" text="We'll walk your security team through the architecture, data flows and policy defaults — and answer your questionnaire honestly." primary={{ href: "/contact?topic=demo#form", label: "Request a review" }} secondary={{ href: "/security", label: "Disclosure policy" }} /></div></section>
-
+  <section class="band tight"><div class="wrap"><CtaBand title="Running a vendor security review?" text="We'll walk your team through data flows, encryption and approvals — and answer your questionnaire honestly." primary={{ href: "/contact?topic=demo#form", label: "Request a review" }} secondary={{ href: "/security", label: "Disclosure policy" }} /></div></section>
   <style>
     .two-col { display:grid; grid-template-columns:1fr 1fr; gap:56px; align-items:start; }
     @media (max-width:900px){ .two-col { grid-template-columns:1fr; gap:32px; } }

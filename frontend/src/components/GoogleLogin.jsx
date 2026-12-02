@@ -5,6 +5,14 @@ import { api } from "../lib/api.js";
 
 const CLIENT_ID = import.meta.env.PUBLIC_GOOGLE_CLIENT_ID;
 
+// Honour ?next=/path for same-site relative paths only (no open redirects).
+function safeNext() {
+  try {
+    const n = new URLSearchParams(window.location.search).get("next");
+    return n && /^\/(?!\/)[\w\-./?=&#%]*$/.test(n) ? n : null;
+  } catch { return null; }
+}
+
 export default function GoogleLogin({ redirectTo = "/account" }) {
   const [status, setStatus] = useState("idle");
   const clientRef = useRef(null);
@@ -22,7 +30,7 @@ export default function GoogleLogin({ redirectTo = "/account" }) {
           if (!resp.code) { setStatus("error"); return; }
           setStatus("verifying");
           const { ok } = await api("/auth/google", { method: "POST", body: { code: resp.code } });
-          if (ok) window.location.href = redirectTo;
+          if (ok) window.location.href = safeNext() || redirectTo;
           else setStatus("error");
         },
       });

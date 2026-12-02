@@ -4,24 +4,24 @@ import Icon from "../components/Icon.astro";
 import { company } from "../data/company.js";
 
 const intents = [
-  { topic: "demo", icon: "shield", t: "Book an AegisGate demo", d: "15-minute architecture walkthrough on your stack.", cta: "Book a demo" },
+  { topic: "demo", icon: "shield", t: "Book a walkthrough", d: "15 minutes on Watch, Pay Verify or AI Assurance for your business.", cta: "Book a walkthrough" },
   { topic: "incident", icon: "alert", t: "AI security concern", d: `Prompt injection, data exposure or an agent misbehaving. Triaged first — reply ${company.incidentSla}.`, cta: "Report a concern", urgent: true },
   { topic: "engineers", icon: "users", t: "Hire AI engineers", d: "Forward Deployed AI Engineers for your team.", cta: "Start a request", href: "/clients" },
-  { topic: "partnership", icon: "handshake", t: "Partners, press & analysts", d: "Reseller, technology and media inquiries.", cta: "Get in touch" },
+  { topic: "partnership", icon: "handshake", t: "CA & IT partners", d: "Protect your clients and earn a recurring share. Press inquiries welcome too.", cta: "Get in touch" },
 ];
 const topics = [
-  ["demo", "AegisGate architecture demo"],
-  ["pricing", "AegisGate pricing & deployment"],
+  ["demo", "Product walkthrough (Watch / Pay Verify)"],
+  ["pricing", "Pricing, plans & invoicing"],
   ["incident", "AI security concern / incident"],
   ["engineers", "Forward Deployed AI Engineers"],
-  ["automation", "Automation & tools"],
-  ["partnership", "Partnership or reseller"],
+  ["automation", "AI Production Assurance services"],
+  ["partnership", "CA / IT partner programme"],
   ["press", "Press & analyst"],
   ["other", "Something else"],
 ];
 ---
 <Base full title="Contact Anvi Innovate — Book a Demo, Report a Security Concern, Hire AI Engineers"
-  description="Contact Anvi Innovate: book an AegisGate demo, report an AI security concern, hire Forward Deployed AI Engineers, or reach partnerships and press. We reply within one business day.">
+  description="Contact Anvi Innovate: book a walkthrough, report a payment-fraud or AI security concern, hire Forward Deployed AI Engineers, or reach partnerships and press. We reply within one business day.">
   <section class="page-hero on-dark">
     <div class="wrap">
       <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>Contact</span></nav>

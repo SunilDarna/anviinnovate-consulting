@@ -1,0 +1,79 @@
+---
+import Base from "../layouts/Base.astro";
+import CtaBand from "../components/CtaBand.astro";
+import Icon from "../components/Icon.astro";
+---
+<Base full title="Business Shield — Watch & Pay Verify | Anvi Innovate"
+  description="Daily domain and email-spoofing monitoring plus a payment gate that holds new payees, bank-detail changes and urgent requests until the owner approves with a passkey.">
+  <section class="page-hero on-dark">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>Business Shield</span></nav>
+      <span class="eyebrow">Business Shield</span>
+      <h1>Watch the outside. Verify the money. Prove it later.</h1>
+      <p class="lede">Two products, one workspace: <b>Watch</b> monitors what attackers can see about your business; <b>Pay Verify</b> holds every risky payment until the owner approves with a passkey.</p>
+      <div class="actions"><a class="btn btn-glow" href="/app/">Start 14-day free trial</a><a class="btn btn-outline-light" href="/check">Free Exposure Check</a></div>
+    </div>
+  </section>
+
+  <section class="band white" id="watch">
+    <div class="wrap split">
+      <div>
+        <span class="eyebrow">Watch · from ₹999/month</span>
+        <h2>Know before attackers do.</h2>
+        <ul class="checks">
+          <li>Daily checks of SPF, DKIM and DMARC — whether someone can send email as you</li>
+          <li>New lookalike domains of your name, flagged when they're set up for email</li>
+          <li>Certificate expiry, website security headers and exposed services in public scan indexes</li>
+          <li>Deep checks for exposed <code>.env</code>, <code>.git</code> and backup files once you verify ownership with a DNS record</li>
+          <li>WhatsApp and email alerts when something new appears — and when it's fixed</li>
+        </ul>
+      </div>
+      <div class="card"><h3>Need it fixed, not just found?</h3><p class="muted">Fixed-price fix packs: DMARC to reject in 30 days (₹9,999), website shield setup (₹14,999), Microsoft 365 / Google Workspace hardening (₹19,999).</p><a class="btn btn-ghost btn-sm" href="/pricing#fixpacks">See fix packs</a></div>
+    </div>
+  </section>
+
+  <section class="band" id="pay-verify">
+    <div class="wrap">
+      <div class="sec-head"><span class="eyebrow">Pay Verify · from ₹1,499/month</span><h2>No new payee, changed account or “urgent” request gets paid unverified.</h2></div>
+      <div class="grid g3">
+        <div class="tile"><span class="ico"><Icon name="layers" /></span><h3>Verified vendor list</h3><p>Import from Tally or a spreadsheet. GSTIN checksum, GSTIN↔PAN match, IFSC lookup and duplicate-account checks on every vendor. Live bank-account name match when switched on.</p></div>
+        <div class="tile"><span class="ico"><Icon name="alert" /></span><h3>Bank-change hold</h3><p>Any change to a vendor's account is held. Send the vendor a confirmation link at the email you already had on record — never the one that asked for the change.</p></div>
+        <div class="tile"><span class="ico"><Icon name="file" /></span><h3>Payment-run screening</h3><p>Upload the bank bulk-payment file before releasing it. Unknown payees, changed accounts, name mismatches, duplicates and large amounts are flagged.</p></div>
+        <div class="tile"><span class="ico"><Icon name="users" /></span><h3>Urgent-request desk</h3><p>Accounts logs any “urgent” WhatsApp, call or email asking for money. The owner gets an alert and must approve with a passkey.</p></div>
+        <div class="tile"><span class="ico"><Icon name="key" /></span><h3>Passkey approvals</h3><p>Fingerprint or face on the owner's phone, bound to the exact payment. Optional two-person rule. A hijacked WhatsApp or mailbox can't approve.</p></div>
+        <div class="tile"><span class="ico"><Icon name="clock" /></span><h3>Statement check & recovery pack</h3><p>Daily statement upload flags payments to unverified payees, with a one-tap pack for 1930, your bank's fraud desk and your insurer.</p></div>
+      </div>
+      <div class="levels">
+        <h3>Four honest levels of protection</h3>
+        <ol>
+          <li><b>Alert</b> — every vendor change and flagged request is logged and notified.</li>
+          <li><b>Workflow hold</b> — payments are released only from verified, screened files.</li>
+          <li><b>Owner as checker</b> — where your bank supports maker-checker, the owner approves only Anvi-cleared batches.</li>
+          <li><b>Detect & recover</b> — anything that bypasses the gate is caught from the next statement, inside the golden hours.</li>
+        </ol>
+        <p class="muted">Anvi never holds or moves your money and never asks for banking passwords or OTPs.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band white" id="partners">
+    <div class="wrap split">
+      <div>
+        <span class="eyebrow">For CA firms & IT partners</span>
+        <h2>Protect your clients' payments. Earn a recurring share.</h2>
+        <p class="lede">You already manage your clients' books and vendor masters. Add payment verification in fifteen minutes per client, see every client's alerts in one console, and earn a recurring share of the subscription.</p>
+        <ul class="checks"><li>Client workspaces with you as CA and the owner as approver</li><li>One console for pending approvals and domain grades across clients</li><li>Monthly protection report that gives you a reason to talk to every client</li></ul>
+        <a class="btn btn-primary" href="/contact?topic=partnership#form">Become a partner</a>
+      </div>
+      <div class="card"><h3>Data protection</h3><p class="muted">Customer data is stored in AWS Mumbai. Bank account numbers are encrypted with a dedicated key and compared only by keyed fingerprints. We act as your data processor under India's DPDP Act. See the <a href="/trust">Trust Center</a>.</p></div>
+    </div>
+  </section>
+
+  <section class="band tight"><div class="wrap"><CtaBand title="Try everything free for 14 days." text="Watch, Pay Verify and WhatsApp alerts. No card. Set up in fifteen minutes." primary={{ href: "/app/", label: "Start free trial" }} secondary={{ href: "/pricing", label: "Pricing" }} /></div></section>
+  <style>
+    .split { display:grid; grid-template-columns:1.2fr .8fr; gap:48px; align-items:center; }
+    @media (max-width:900px){ .split { grid-template-columns:1fr; } }
+    .levels { margin-top:36px; background:#fff; border:1px solid var(--border); border-radius:16px; padding:24px 28px; }
+    .levels ol { color:var(--muted); } .levels li { margin:6px 0; }
+  </style>
+</Base>

@@ -1,0 +1,46 @@
+name: ci
+on:
+  push:
+    branches-ignore: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  trust-service:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: services/trust } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "24", cache: npm, cache-dependency-path: services/trust/package-lock.json }
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+      - name: Bundle check (esbuild)
+        run: |
+          for e in exposure app public jobs; do
+            npx esbuild src/$e/handler.mjs --bundle --platform=node --format=esm --target=es2022 --external:@aws-sdk/* --outfile=/tmp/$e.mjs --log-level=warning
+          done
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: frontend } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "24", cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+        env:
+          PUBLIC_API_BASE: https://api.anviinnovate.com
+          PUBLIC_GOOGLE_CLIENT_ID: ci-placeholder.apps.googleusercontent.com
+          PUBLIC_TRUST_API: https://trust-api.anviinnovate.com
+
+  templates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/setup-sam@v2
+      - run: sam validate --lint --template infra/template.yaml --region us-east-1
+      - run: sam validate --lint --template infra/trust/template.yaml --region ap-south-1
