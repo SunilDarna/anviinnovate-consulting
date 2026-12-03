@@ -1,25 +1,26 @@
 ---
 import Base from "../layouts/Base.astro";
 import CtaBand from "../components/CtaBand.astro";
+const NEED = { security: "security_scan", compliance: "evidence_pack", "value-audit": "value_audit", quality: "evals", cost: "cost_audit", readiness: "data_readiness", retainer: "retainer" };
 const offers = [
-  { id: "security", t: "CERT-In AI audit readiness scan", p: "₹75K (one AI app) · ₹1.5–2.5 lakh (RAG / several apps) · ₹3–5 lakh (agents & MCP) · 2 weeks", d: "Prompt injection, data leakage, unsafe tool use and MCP risks tested with open methodology (garak, PyRIT, promptfoo, AgentDojo-style tasks, MCP scanners). Every finding comes with a fix, is reviewed and signed off by a person, and is mapped to CERT-In's AI security auditing guidelines, OWASP and MITRE ATLAS — so you know where you stand before the formal audit." },
-  { id: "compliance", t: "AI-BOM & pre-audit evidence pack (CERT-In / DPDP / ISO 42001)", p: "₹3–8 lakh · 3–4 weeks", d: "Your AI bill of materials (models, datasets, prompts, tools), risk tiering, controls and evidence, mapped to CERT-In's AI audit domains, the DPDP Rules, RBI's FREE-AI framework and ISO/IEC 42001. Higher-risk AI systems are audited by CERT-In-empanelled auditors: we get you ready and work alongside your auditor — we don't sign the audit." },
-  { id: "value-audit", t: "AI Value Audit", p: "₹1.5–3 lakh · 2 weeks", d: "Inventory of every AI project and tool, ROI scoring, and a clear scale / fix / stop list. Includes shadow-AI discovery from your existing DNS, proxy and SaaS logs." },
-  { id: "quality", t: "Accuracy & evaluation harness", p: "₹2–3 lakh setup, then ₹75K–1.5 lakh/month", d: "Evaluation suites (promptfoo, DeepEval, Ragas, Langfuse) on your real use cases, wired into CI so regressions and hallucinations are caught before release." },
-  { id: "cost", t: "AI cost audit", p: "₹1 lakh + 20% of first-year measured savings", d: "Model routing, prompt caching, batch processing and prompt-trimming plan with before/after measurement. If we don't save you money, you pay only the base fee." },
-  { id: "readiness", t: "Data & RAG readiness review", p: "₹2–4 lakh · 2–3 weeks", d: "Sources, permissions, quality and chunking for retrieval systems — including tests for permission leakage between users and teams." },
-  { id: "retainer", t: "Managed AI Assurance", p: "₹1.5–4 lakh/month", d: "Monthly evaluation runs, cost review, red-team refresh, AI-BOM and evidence upkeep, and a named point of contact." },
+  { id: "security", t: "CERT-In AI audit readiness scan", p: "2–3 weeks · scoped to the AI systems in scope", d: "Prompt injection, data leakage, unsafe tool use and MCP risks tested with open methodology (garak, PyRIT, promptfoo, AgentDojo-style tasks, MCP scanners). Every finding comes with a fix, is reviewed and signed off by a person, and is mapped to CERT-In's AI security auditing guidelines, OWASP and MITRE ATLAS — so you know where you stand before the formal audit." },
+  { id: "compliance", t: "AI-BOM & pre-audit evidence pack (CERT-In / DPDP / ISO 42001)", p: "3–4 weeks", d: "Your AI bill of materials (models, datasets, prompts, tools), risk tiering, controls and evidence, mapped to CERT-In's AI audit domains, the DPDP Rules, RBI's FREE-AI framework and ISO/IEC 42001. Higher-risk AI systems are audited by CERT-In-empanelled auditors: we get you ready and work alongside your auditor — we don't sign the audit." },
+  { id: "value-audit", t: "AI Value Audit", p: "2 weeks", d: "Inventory of every AI project and tool, ROI scoring, and a clear scale / fix / stop list. Includes shadow-AI discovery from your existing DNS, proxy and SaaS logs." },
+  { id: "quality", t: "Accuracy & evaluation harness", p: "Set-up, then monthly runs", d: "Evaluation suites (promptfoo, DeepEval, Ragas, Langfuse) on your real use cases, wired into CI so regressions and hallucinations are caught before release." },
+  { id: "cost", t: "AI cost audit", p: "Paid partly from the savings we measure", d: "Model routing, prompt caching, batch processing and prompt-trimming plan with before/after measurement. Most of the fee is linked to savings we actually measure." },
+  { id: "readiness", t: "Data & RAG readiness review", p: "2–3 weeks", d: "Sources, permissions, quality and chunking for retrieval systems — including tests for permission leakage between users and teams." },
+  { id: "retainer", t: "Managed AI Assurance", p: "Monthly", d: "Monthly evaluation runs, cost review, red-team refresh, AI-BOM and evidence upkeep, and a named point of contact." },
 ];
 ---
 <Base full title="AI Assurance — CERT-In AI audit readiness & fixed-price AI services | Anvi Innovate"
-  description="Fixed-price CERT-In AI audit readiness scans, AI-BOM and DPDP / ISO 42001 evidence, accuracy testing, AI cost audits and value audits for Indian companies using AI. Priced in rupees.">
+  description="Fixed-price CERT-In AI audit readiness scans, AI-BOM and DPDP / ISO 42001 evidence, accuracy testing, AI cost audits and value audits for Indian companies using AI. Fixed scope, quoted up front.">
   <section class="page-hero on-dark">
     <div class="wrap">
       <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>AI Assurance</span></nav>
       <span class="eyebrow">AI Production Assurance</span>
       <h1>Get your AI ready for CERT-In's security audit — and prove it works.</h1>
       <p class="lede">CERT-In published AI security auditing guidelines in November 2026, and most Indian AI projects still stall before they scale. Security gaps, unclear value, data that isn't ready, unpredictable quality and rising cost are the usual reasons. Each service below has a fixed scope and price, runs on open-source tools inside your own cloud, and leaves you with the result.</p>
-      <div class="actions"><a class="btn btn-glow" href="/contact?topic=automation#form">Book a 20-minute scoping call</a><a class="btn btn-outline-light" href="https://security.anviinnovate.com">Free guides & labs</a></div>
+      <div class="actions"><a class="btn btn-glow" href="/quote?for=ai">Get a quote</a><a class="btn btn-outline-light" href="/contact?topic=automation#form">Book a scoping call</a><a class="btn btn-outline-light" href="https://security.anviinnovate.com">Free guides & labs</a></div>
     </div>
   </section>
   <section class="band white">
@@ -29,16 +30,17 @@ const offers = [
           <article class="offer" id={o.id}>
             <div><h2>{o.t}</h2><span class="price">{o.p}</span></div>
             <p>{o.d}</p>
+            <a class="textlink" href={`/quote?for=ai&need=${NEED[o.id]}`}>Get a quote <span class="arrow"></span></a>
           </article>
         ))}
       </div>
-      <p class="muted" style="margin-top:20px;font-size:14px;">Prices exclude GST and are confirmed in a written statement of work before any work starts. Indicative ranges depend on the number of systems in scope.</p>
+      <p class="muted" style="margin-top:20px;font-size:14px;">Every engagement is scoped and quoted in writing before any work starts. <a href="/quote?for=ai">Get an estimate for your AI systems →</a></p>
     </div>
   </section>
   <section class="band">
     <div class="wrap grid g3">
       <div class="tile"><h3>Why not build it yourselves?</h3><p>You can — but most teams lack the evaluation, security and compliance specialists, and internal AI builds succeed far less often than vendor-partnered ones in published research. We bring the method and hand it over.</p></div>
-      <div class="tile"><h3>Why us?</h3><p>India-specific compliance (CERT-In, DPDP, RBI), rupee pricing, open-source tooling you keep, and a team that has worked on production AI systems.</p></div>
+      <div class="tile"><h3>Why us?</h3><p>India-specific compliance (CERT-In, DPDP, RBI), fixed scopes, open-source tooling you keep, and a team that has worked on production AI systems.</p></div>
       <div class="tile"><h3>What you keep</h3><p>Every harness, test suite, policy and evidence document runs in your environment and stays with you when the engagement ends.</p></div>
     </div>
   </section>

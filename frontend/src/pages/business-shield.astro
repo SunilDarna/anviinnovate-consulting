@@ -18,7 +18,7 @@ import Icon from "../components/Icon.astro";
   <section class="band white" id="watch">
     <div class="wrap split">
       <div>
-        <span class="eyebrow">Watch · from ₹999/month</span>
+        <span class="eyebrow">Watch</span>
         <h2>Know before attackers do.</h2>
         <ul class="checks">
           <li>Daily checks of SPF, DKIM and DMARC — whether someone can send email as you</li>
@@ -28,13 +28,13 @@ import Icon from "../components/Icon.astro";
           <li>WhatsApp and email alerts when something new appears — and when it's fixed</li>
         </ul>
       </div>
-      <div class="card"><h3>Need it fixed, not just found?</h3><p class="muted">Fixed-price fix packs: DMARC to reject in 30 days (₹9,999), website shield setup (₹14,999), Microsoft 365 / Google Workspace hardening (₹19,999).</p><a class="btn btn-ghost btn-sm" href="/pricing#fixpacks">See fix packs</a></div>
+      <div class="card"><h3>Need it fixed, not just found?</h3><p class="muted">One-time fix packs: DMARC to reject in 30 days, website shield set-up, and Microsoft 365 / Google Workspace hardening — done for you.</p><a class="btn btn-ghost btn-sm" href="/quote?for=shield&need=fix_dmarc">Get a quote</a></div>
     </div>
   </section>
 
   <section class="band" id="pay-verify">
     <div class="wrap">
-      <div class="sec-head"><span class="eyebrow">Pay Verify · from ₹1,499/month</span><h2>No new payee, changed account or “urgent” request gets paid unverified.</h2></div>
+      <div class="sec-head"><span class="eyebrow">Pay Verify</span><h2>No new payee, changed account or “urgent” request gets paid unverified.</h2></div>
       <div class="grid g3">
         <div class="tile"><span class="ico"><Icon name="layers" /></span><h3>Verified vendor list</h3><p>Import from Tally or a spreadsheet. GSTIN checksum, GSTIN↔PAN match, IFSC lookup and duplicate-account checks on every vendor. Live bank-account name match when switched on.</p></div>
         <div class="tile"><span class="ico"><Icon name="alert" /></span><h3>Bank-change hold</h3><p>Any change to a vendor's account is held. Send the vendor a confirmation link at the email you already had on record — never the one that asked for the change.</p></div>
@@ -69,7 +69,7 @@ import Icon from "../components/Icon.astro";
     </div>
   </section>
 
-  <section class="band tight"><div class="wrap"><CtaBand title="Try everything free for 14 days." text="Watch, Pay Verify and WhatsApp alerts. No card. Set up in fifteen minutes." primary={{ href: "/app/", label: "Start free trial" }} secondary={{ href: "/pricing", label: "Pricing" }} /></div></section>
+  <section class="band tight"><div class="wrap"><CtaBand title="Try everything free for 14 days." text="Watch, Pay Verify and WhatsApp alerts. No card. Set up in fifteen minutes." primary={{ href: "/app/", label: "Start free trial" }} secondary={{ href: "/quote?for=shield", label: "Get a quote" }} /></div></section>
   <style>
     .split { display:grid; grid-template-columns:1.2fr .8fr; gap:48px; align-items:center; }
     @media (max-width:900px){ .split { grid-template-columns:1fr; } }

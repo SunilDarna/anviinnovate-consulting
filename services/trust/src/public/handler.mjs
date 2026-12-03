@@ -5,6 +5,7 @@
 //   POST /billing/fixpack/order     create a Razorpay order for a fix pack
 //   POST /billing/fixpack/confirm   verify checkout signature
 //   POST /billing/webhook           Razorpay webhook (signature verified, idempotent)
+//   POST /quote                     business details → indicative estimate + stored quote lead
 import { handle, router, respond, bad, notFound, forbidden, unavailable, rawBody, clientIp } from "../lib/http.mjs";
 import { get, put, update, incr, nowIso, ttlIn, del } from "../lib/db.mjs";
 import { appendAudit } from "../lib/audit.mjs";
@@ -14,8 +15,31 @@ import { randomId, sha256 } from "../lib/crypto.mjs";
 import { env } from "../lib/config.mjs";
 import { config, createOrder, verifyOrderPayment, verifyWebhook, FIX_PACKS } from "../lib/razorpay.mjs";
 import { PAID_PLANS } from "../lib/plans.mjs";
+import { estimateQuote } from "../lib/quote.mjs";
+
+const inr = (n) => "₹" + Number(n).toLocaleString("en-IN");
+const range = (r) => (r[0] === r[1] ? inr(r[0]) : `${inr(r[0])}–${inr(r[1])}`);
 
 const routes = router([
+  ["POST", "/quote", async ({ event, body }) => {
+    const ipKey = sha256(clientIp(event)).slice(0, 16);
+    if ((await incr("RATE#quote", `${ipKey}#${Math.floor(Date.now() / 3600000)}`, 3700)) > 15) throw forbidden("Too many requests — please try again in an hour.");
+    const b = body();
+    const email = clampStr(b.email, 254).toLowerCase().trim();
+    if (!isEmail(email)) throw bad("invalid_email", "Enter a valid work email so we can send your quote.");
+    const name = clampStr(b.name, 80).trim(), company = clampStr(b.company, 120).trim();
+    if (!name || !company) throw bad("missing_fields", "Enter your name and company.");
+    if (b.consent !== true) throw bad("consent_required", "Please agree to be contacted about this quote.");
+    const est = estimateQuote(b);
+    const quoteId = `Q-${randomId(6).toUpperCase()}`;
+    const contact = { name, company, email, phone: clampStr(b.phone, 20), website: normalizeDomain(b.website) || "", industry: clampStr(b.industry, 80), city: clampStr(b.city, 60), notes: clampStr(b.notes, 1000) };
+    await put({ PK: `QUOTE#${quoteId}`, SK: "META", quoteId, ...contact, input: est.input, lines: est.lines, monthly: est.monthly, oneTime: est.oneTime, custom: est.custom, status: "New", createdAt: nowIso(), GSI1PK: "LEADS#QUOTE", GSI1SK: nowIso(), ttl: ttlIn(2 * 365 * 86400) });
+    const summary = est.lines.map((l) => `- ${l.item}${l.detail ? ` (${l.detail})` : ""}: ${l.monthly ? range(l.monthly) + "/month" : ""}${l.monthly && l.oneTime ? " + " : ""}${l.oneTime ? range(l.oneTime) + " one-time" : ""}`).join("\n");
+    await sendEmail({ to: env.notifyEmail(), subject: `Quote request ${quoteId}: ${company} (${est.input.interest})`, text: `${name} <${email}> ${contact.phone}\nCompany: ${company} ${contact.website} · ${contact.industry} · ${contact.city}\nEmployees ${est.input.employees} · vendors ${est.input.vendors} · payments/mo ${est.input.paymentsPerMonth} · domains ${est.input.domains} · AI systems ${est.input.aiSystems} (${est.input.aiTypes.join(", ")}) · AI spend ${est.input.aiSpend}\n\nEstimate shown:\n${summary}\nMonthly ${range(est.monthly)} · One-time ${range(est.oneTime)}${est.custom ? "\nCUSTOM — above standard limits" : ""}\n\nNotes: ${contact.notes}` });
+    await sendEmail({ to: email, subject: `Your Anvi Innovate estimate (${quoteId})`, text: `Hi ${name},\n\nThanks for telling us about ${company}. Here is the indicative estimate you saw:\n\n${summary}\n\nThis excludes 18% GST. We'll reply within one business day to confirm a formal quote.\n\nReference: ${quoteId}\n— Anvi Innovate\nhttps://anviinnovate.com` });
+    return { quoteId, ...est };
+  }],
+
   ["GET", "/confirm/:token", async ({ params }) => {
     const c = await get(`CONFIRM#${params.token}`, "META");
     if (!c || c.usedAt) throw notFound("This link has expired or was already used.");

@@ -1,23 +1,27 @@
 ---
 import Base from "../layouts/Base.astro";
-import FixPacks from "../components/trust/FixPacks.jsx";
+import CtaBand from "../components/CtaBand.astro";
 import "../styles/trust-app.css";
+// No public price list: every plan links to the quote estimator (/quote), which prices server-side.
 const plans = [
-  { k: "watch_starter", n: "Watch Starter", p: 999, f: ["1 domain, daily checks", "Deep checks after ownership proof", "WhatsApp & email alerts", "3 team members"] },
-  { k: "watch_business", n: "Watch Business", p: 2499, f: ["5 domains incl. supplier lookalikes", "Daily + deep checks", "WhatsApp & email alerts", "10 team members"] },
-  { k: "pv_starter", n: "Pay Verify Starter", p: 1499, f: ["Up to 100 vendors", "Bank-change holds & passkey approvals", "Payment-run & statement checks", "1 domain, weekly checks"] },
-  { k: "pv_growth", n: "Pay Verify Growth", p: 4999, f: ["Up to 500 vendors", "Everything in Starter", "Daily domain checks", "15 team members"] },
-  { k: "shield", n: "Business Shield", p: 5999, best: true, f: ["Watch Business + Pay Verify Growth", "5 domains, 500 vendors", "Monthly protection report", "15 team members"] },
-  { k: "pv_pro", n: "Pay Verify Pro", p: 9999, f: ["Up to 3,000 vendors", "3 domains, daily checks", "50 team members", "Priority support"] },
+  { n: "Watch", need: "watch", f: ["1–5 domains, daily checks", "Lookalike domains incl. your suppliers'", "Deep checks after ownership proof", "WhatsApp & email alerts"] },
+  { n: "Pay Verify", need: "pay_verify", f: ["Verified vendor list from Tally, Zoho or CSV", "Bank-change holds & passkey approvals", "Payment-run & statement checks", "Plans for 100 to 3,000+ vendors"] },
+  { n: "Business Shield", need: "", best: true, f: ["Watch + Pay Verify together", "Multiple domains and hundreds of vendors", "Monthly protection report", "Best value for most businesses"] },
+];
+const packs = [
+  { need: "fix_dmarc", t: "DMARC to reject in 30 days", d: "We move your domain from no or monitor-only DMARC to enforced p=reject without breaking legitimate email." },
+  { need: "fix_cloudflare", t: "Website shield set-up", d: "We put your website behind Cloudflare with WAF, bot protection and security headers." },
+  { need: "fix_workspace", t: "Microsoft 365 / Google Workspace hardening", d: "MFA everywhere, mailbox forwarding-rule alerts, impersonation protection and admin hygiene." },
 ];
 ---
-<Base full title="Pricing — Watch, Pay Verify, fix packs | Anvi Innovate"
-  description="Simple monthly plans in rupees: Watch from ₹999, Pay Verify from ₹1,499, Business Shield ₹5,999. 14-day free trial, cancel any month. One-time fix packs.">
+<Base full title="Plans — Watch, Pay Verify, Business Shield & fix packs | Anvi Innovate"
+  description="Plans sized to your business: Watch, Pay Verify and Business Shield, plus one-time fix packs and AI Assurance. 14-day free trial. Get an instant estimate for your business.">
   <section class="page-hero on-dark slim">
     <div class="wrap">
-      <span class="eyebrow">Pricing</span>
-      <h1>Priced for growing businesses. Billed monthly in rupees.</h1>
-      <p class="lede">14-day free trial of everything. No card to start. Cancel any month. Prices exclude GST.</p>
+      <span class="eyebrow">Plans</span>
+      <h1>Plans sized to how your business pays.</h1>
+      <p class="lede">The right plan depends on how many vendors you pay, how many domains you run and who approves payments. Tell us a little about your business and get an estimate in a minute. 14-day free trial, no card to start.</p>
+      <div class="actions"><a class="btn btn-glow" href="/quote">Get a quote</a><a class="btn btn-outline-light" href="/app/">Start free trial</a></div>
     </div>
   </section>
   <section class="band white">
@@ -25,27 +29,37 @@ const plans = [
       <div class="ta-plans">
         {plans.map((x) => (
           <div class={`ta-plan ${x.best ? "cur" : ""}`}>
-            {x.best && <span class="pill">Best value</span>}
+            {x.best && <span class="pill">Most popular</span>}
             <h3>{x.n}</h3>
-            <div class="ta-price">₹{x.p.toLocaleString("en-IN")}<span>/month</span></div>
             <ul>{x.f.map((i) => <li>{i}</li>)}</ul>
-            <a class="btn btn-sm btn-primary" href="/app/#billing">Start free trial</a>
+            <div class="plan-btns">
+              <a class="btn btn-sm btn-primary" href={`/quote?for=shield${x.need ? `&need=${x.need}` : ""}`}>Get a quote</a>
+              <a class="btn btn-sm btn-ghost" href="/app/">Start free trial</a>
+            </div>
           </div>
         ))}
       </div>
-      <p class="muted" style="font-size:14px;">CA and IT partners: client workspaces at partner rates with a recurring share. <a href="/contact?topic=partnership#form">Talk to us</a>.</p>
+      <p class="muted" style="font-size:14px;">CA and IT partners: client workspaces with a recurring share. <a href="/contact?topic=partnership#form">Talk to us</a>.</p>
     </div>
   </section>
   <section class="band" id="fixpacks">
     <div class="wrap">
-      <div class="sec-head"><span class="eyebrow">Fix packs</span><h2>One-time, fixed-price fixes.</h2><p class="lede">We do the work; you get a before/after Exposure Check as proof.</p></div>
-      <FixPacks client:only="react" />
+      <div class="sec-head"><span class="eyebrow">Fix packs</span><h2>One-time fixes, done for you.</h2><p class="lede">We do the work; you get a before/after Exposure Check as proof.</p></div>
+      <div class="grid g3">
+        {packs.map((p) => (
+          <div class="tile"><h3>{p.t}</h3><p>{p.d}</p><a class="btn btn-ghost btn-sm" href={`/quote?for=shield&need=${p.need}`}>Get a quote</a></div>
+        ))}
+      </div>
     </div>
   </section>
   <section class="band white">
     <div class="wrap">
-      <div class="sec-head"><span class="eyebrow">AI Production Assurance</span><h2>Fixed-price services for teams using AI.</h2></div>
-      <p>From ₹50,000 for an AI security exposure scan to ₹3–8 lakh for a CERT-In / DPDP evidence pack, and ₹1.5–4 lakh/month for managed assurance. <a href="/ai-assurance">See all services</a>.</p>
+      <div class="sec-head"><span class="eyebrow">AI Assurance</span><h2>Fixed-scope services for teams using AI.</h2></div>
+      <p>CERT-In AI audit readiness scans, AI-BOM and pre-audit evidence, accuracy testing, AI cost audits and managed assurance — each scoped to the AI systems you run. <a href="/ai-assurance">See all services</a> or <a href="/quote?for=ai">get an estimate</a>.</p>
     </div>
   </section>
+  <section class="band tight"><div class="wrap"><CtaBand title="Get an estimate for your business in a minute." text="Answer a few questions about your vendors, domains or AI systems. We confirm a formal quote within one business day." primary={{ href: "/quote", label: "Get a quote" }} secondary={{ href: "/check", label: "Free Exposure Check" }} /></div></section>
+  <style>
+    .plan-btns { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+  </style>
 </Base>

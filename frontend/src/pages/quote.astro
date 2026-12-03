@@ -1,0 +1,85 @@
+---
+import Base from "../layouts/Base.astro";
+import QuoteForm from "../components/QuoteForm.jsx";
+import "../styles/trust-app.css";
+---
+<Base full title="Get a quote — Business Shield & AI Assurance | Anvi Innovate"
+  description="Tell us about your business and get an instant indicative estimate for Pay Verify, Watch, fix packs or AI Assurance — then a formal quote within one business day.">
+  <section class="page-hero on-dark slim">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>Get a quote</span></nav>
+      <span class="eyebrow">Get a quote</span>
+      <h1>Tell us about your business. Get an estimate in a minute.</h1>
+      <p class="lede">Every business pays vendors differently and runs different AI. Answer a few questions and we'll show an indicative estimate straight away, then confirm a formal quote within one business day.</p>
+    </div>
+  </section>
+  <section class="band white">
+    <div class="wrap quote-wrap">
+      <QuoteForm client:load />
+      <aside class="quote-side">
+        <div class="card">
+          <h3>What happens next</h3>
+          <ol>
+            <li>You see an indicative estimate on screen, and we email you a copy.</li>
+            <li>A person reviews your answers — not a bot.</li>
+            <li>We reply within one business day with a formal quote, or a short call if we need details.</li>
+          </ol>
+        </div>
+        <div class="card">
+          <h3>Try before you buy</h3>
+          <p class="muted">Business Shield includes a 14-day free trial. No card needed.</p>
+          <a class="btn btn-ghost btn-sm" href="/check">Start with the free Exposure Check</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+  <style>
+    .quote-wrap { display:grid; grid-template-columns:1.6fr .8fr; gap:36px; align-items:start; }
+    @media (max-width:960px){ .quote-wrap { grid-template-columns:1fr; } }
+    .quote-side { display:grid; gap:16px; position:sticky; top:96px; }
+    @media (max-width:960px){ .quote-side { position:static; } }
+    .quote-side ol { padding-left:18px; color:var(--muted); margin:0; display:grid; gap:6px; }
+    :global(.quote) { display:grid; gap:22px; }
+    :global(.quote fieldset) { border:1px solid var(--border); border-radius:16px; padding:20px 22px; margin:0; background:#fff; min-width:0; }
+    :global(.quote legend) { font-weight:700; color:var(--ink); font-size:1.1rem; padding:0 6px; display:flex; gap:10px; align-items:center; }
+    :global(.quote legend span) { width:26px; height:26px; border-radius:50%; background:var(--accent); color:#fff; display:grid; place-items:center; font-size:14px; }
+    :global(.quote label) { display:grid; gap:6px; font-size:14px; font-weight:600; color:var(--ink); }
+    :global(.quote label small), :global(.q-sub small) { font-weight:400; color:var(--muted); }
+    :global(.quote input:not([type=checkbox]):not([type=radio])), :global(.quote select), :global(.quote textarea) { font:inherit; font-weight:400; font-size:16px; padding:11px 12px; border:1px solid #CBD5E1; border-radius:10px; background:#fff; width:100%; box-sizing:border-box; }
+    :global(.q-grid) { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    @media (max-width:620px){ :global(.q-grid) { grid-template-columns:1fr; } }
+    :global(.q-int) { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+    @media (max-width:720px){ :global(.q-int) { grid-template-columns:1fr; } }
+    :global(.q-card) { border:2px solid var(--border); border-radius:12px; padding:14px; cursor:pointer; display:grid !important; gap:4px !important; position:relative; }
+    :global(.q-card input) { position:absolute; opacity:0; pointer-events:none; }
+    :global(.q-card.on) { border-color:var(--accent); background:#F0FDFA; }
+    :global(.q-card small) { color:var(--muted); font-weight:500; }
+    :global(.q-sub) { margin:16px 0 8px; font-weight:600; color:var(--ink); font-size:14px; }
+    :global(.q-checks) { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    @media (max-width:620px){ :global(.q-checks) { grid-template-columns:1fr; } }
+    :global(.q-check) { display:flex !important; gap:10px !important; align-items:flex-start; border:1px solid var(--border); border-radius:10px; padding:10px 12px; cursor:pointer; font-weight:400 !important; }
+    :global(.q-check.on) { border-color:var(--accent); background:#F0FDFA; }
+    :global(.q-check input) { margin-top:3px; width:16px; height:16px; flex:none; }
+    :global(.q-check b) { display:block; font-weight:600; }
+    :global(.q-check small) { display:block; color:var(--muted); font-size:13px; }
+    :global(.q-full) { margin-top:14px; }
+    :global(.q-consent) { display:flex !important; gap:8px !important; align-items:flex-start; font-weight:400 !important; margin-top:14px; }
+    :global(.q-consent input) { margin-top:3px; }
+    :global(.q-submit) { justify-self:start; font-size:1.05rem; padding:14px 26px; }
+    :global(.q-small) { margin:-12px 0 0; font-size:13px; color:var(--muted); }
+    :global(.q-result) { border:2px solid var(--accent); border-radius:18px; padding:26px; background:#fff; }
+    :global(.q-k) { font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--accent); }
+    :global(.q-result h2) { margin:6px 0 16px; }
+    :global(.q-line) { display:flex; justify-content:space-between; gap:16px; padding:12px 0; border-bottom:1px solid var(--border); }
+    :global(.q-line small) { display:block; color:var(--muted); font-size:13.5px; }
+    :global(.q-amt) { text-align:right; display:grid; gap:2px; font-weight:700; color:var(--ink); white-space:nowrap; }
+    :global(.q-amt em) { font-style:normal; font-weight:400; color:var(--muted); font-size:13px; }
+    @media (max-width:560px){ :global(.q-line) { flex-direction:column; gap:4px; } :global(.q-amt) { text-align:left; } }
+    :global(.q-totals) { display:flex; gap:28px; flex-wrap:wrap; margin:16px 0 8px; }
+    :global(.q-totals span) { display:block; font-size:13px; color:var(--muted); text-transform:uppercase; letter-spacing:.08em; }
+    :global(.q-totals strong) { font-size:1.5rem; color:var(--ink); }
+    :global(.q-note) { background:#FFFBEB; border-radius:10px; padding:10px 14px; }
+    :global(.q-notes) { color:var(--muted); font-size:14px; padding-left:18px; }
+    :global(.q-cta) { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+  </style>
+</Base>

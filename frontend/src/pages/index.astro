@@ -18,18 +18,18 @@ const steps = [
 ];
 const shield = [
   { href: "/check", t: "Free Exposure Check", p: "Free", d: "Can fraudsters send email as you? Which lookalike domains exist? Graded A–F." },
-  { href: "/business-shield#pay-verify", t: "Pay Verify", p: "from ₹1,499/mo", d: "Holds new payees and bank-detail changes until a second person approves with a passkey." },
-  { href: "/business-shield#watch", t: "Watch", p: "from ₹999/mo", d: "Daily monitoring of spoofing protection, lookalike domains and exposed services." },
-  { href: "/business-shield", t: "Business Shield", p: "₹5,999/mo", d: "Pay Verify + Watch together: 5 domains, 500 vendors, monthly protection report." },
-  { href: "/pricing#fixpacks", t: "Fix packs", p: "from ₹9,999 once", d: "We set up DMARC, website protection or Microsoft 365 / Google Workspace hardening for you." },
+  { href: "/business-shield#pay-verify", t: "Pay Verify", p: "", d: "Holds new payees and bank-detail changes until a second person approves with a passkey." },
+  { href: "/business-shield#watch", t: "Watch", p: "", d: "Daily monitoring of spoofing protection, lookalike domains and exposed services." },
+  { href: "/business-shield", t: "Business Shield", p: "", d: "Pay Verify + Watch together: 5 domains, 500 vendors, monthly protection report." },
+  { href: "/pricing#fixpacks", t: "Fix packs", p: "", d: "We set up DMARC, website protection or Microsoft 365 / Google Workspace hardening for you." },
 ];
 const ai = [
-  { href: "/ai-assurance#security", t: "CERT-In AI audit readiness scan", p: "from ₹75,000", d: "Prompt injection, data leakage and agent/MCP misuse tested and mapped to CERT-In's AI audit guidelines." },
-  { href: "/ai-assurance#compliance", t: "AI-BOM & pre-audit evidence pack", p: "₹3–8 lakh", d: "Inventory, risk tiers and evidence for CERT-In, DPDP and ISO 42001 — ready for your empanelled auditor." },
-  { href: "/ai-assurance#value-audit", t: "AI Value Audit", p: "₹1.5–3 lakh", d: "Which AI projects to scale, fix or stop — with shadow-AI discovery." },
-  { href: "/ai-assurance#quality", t: "Accuracy & evaluation", p: "from ₹2 lakh", d: "Test suites that catch wrong or made-up answers before customers do." },
-  { href: "/ai-assurance#cost", t: "AI cost audit", p: "₹1 lakh + share of savings", d: "Lower your LLM bill with routing, caching and batching, measured before and after." },
-  { href: "/ai-assurance#readiness", t: "Data & RAG readiness", p: "₹2–4 lakh", d: "Is your data clean, permissioned and safe to feed to AI?" },
+  { href: "/ai-assurance#security", t: "CERT-In AI audit readiness scan", p: "", d: "Prompt injection, data leakage and agent/MCP misuse tested and mapped to CERT-In's AI audit guidelines." },
+  { href: "/ai-assurance#compliance", t: "AI-BOM & pre-audit evidence pack", p: "", d: "Inventory, risk tiers and evidence for CERT-In, DPDP and ISO 42001 — ready for your empanelled auditor." },
+  { href: "/ai-assurance#value-audit", t: "AI Value Audit", p: "", d: "Which AI projects to scale, fix or stop — with shadow-AI discovery." },
+  { href: "/ai-assurance#quality", t: "Accuracy & evaluation", p: "", d: "Test suites that catch wrong or made-up answers before customers do." },
+  { href: "/ai-assurance#cost", t: "AI cost audit", p: "", d: "Lower your LLM bill with routing, caching and batching, measured before and after." },
+  { href: "/ai-assurance#readiness", t: "Data & RAG readiness", p: "", d: "Is your data clean, permissioned and safe to feed to AI?" },
 ];
 const quiz = [
   { q: "If a supplier emails new bank details, do you call them back on a number you already had before paying?", fix: "Make a call-back on a known number mandatory for every bank-detail change." },
@@ -80,13 +80,13 @@ const quiz = [
       <a class="path" href="/business-shield">
         <span class="path-k">I run a business</span>
         <h2>Business Shield</h2>
-        <p>Stop payment fraud, fake vendor bank details and email impersonation. Software subscription from ₹999/month.</p>
+        <p>Stop payment fraud, fake vendor bank details and email impersonation. Software subscription sized to your business, with a 14-day free trial.</p>
         <span class="textlink">Protect my payments <span class="arrow"></span></span>
       </a>
       <a class="path" href="/ai-assurance">
         <span class="path-k">My company uses AI</span>
         <h2>AI Assurance</h2>
-        <p>Get ready for CERT-In's AI security audit, prove your AI is accurate, and cut its cost. Fixed price, in rupees.</p>
+        <p>Get ready for CERT-In's AI security audit, prove your AI is accurate, and cut its cost. Fixed scope, quoted up front.</p>
         <span class="textlink">Make my AI audit-ready <span class="arrow"></span></span>
       </a>
     </div>
@@ -135,15 +135,17 @@ const quiz = [
 
   <section class="band" id="services">
     <div class="wrap">
-      <div class="sec-head"><span class="eyebrow">Everything we offer</span><h2>All services at a glance.</h2><p class="lede">Prices exclude GST. Software plans include a 14-day free trial; services are fixed-price with a written scope.</p></div>
+      <div class="sec-head"><span class="eyebrow">Everything we offer</span><h2>All services at a glance.</h2><p class="lede">Software plans include a 14-day free trial. Every service has a fixed, written scope. Tell us about your business and get an estimate in a minute.</p></div>
       <div class="glance">
         <div class="gl-col">
           <h3><Icon name="shield" /> Business Shield <small>software · monthly</small></h3>
-          {shield.map((s) => <a class="gl-row" href={s.href}><div><b>{s.t}</b><span>{s.d}</span></div><em>{s.p}</em></a>)}
+          {shield.map((s) => <a class="gl-row" href={s.href}><div><b>{s.t}</b><span>{s.d}</span></div>{s.p && <em>{s.p}</em>}</a>)}
+          <div class="gl-q"><a class="btn btn-primary btn-sm" href="/quote?for=shield">Get a quote</a><a class="btn btn-ghost btn-sm" href="/app/">Start free trial</a></div>
         </div>
         <div class="gl-col">
           <h3><Icon name="eye" /> AI Assurance <small>services · fixed price</small></h3>
-          {ai.map((s) => <a class="gl-row" href={s.href}><div><b>{s.t}</b><span>{s.d}</span></div><em>{s.p}</em></a>)}
+          {ai.map((s) => <a class="gl-row" href={s.href}><div><b>{s.t}</b><span>{s.d}</span></div>{s.p && <em>{s.p}</em>}</a>)}
+          <div class="gl-q"><a class="btn btn-primary btn-sm" href="/quote?for=ai">Get a quote</a><a class="btn btn-ghost btn-sm" href="/contact?topic=automation#form">Book a scoping call</a></div>
         </div>
       </div>
       <p class="gl-foot"><a href="https://security.anviinnovate.com">Free Security Hub</a> — guides, videos, decks and hands-on labs, no sign-up.</p>
@@ -158,12 +160,12 @@ const quiz = [
         <li>Your data stays in India (AWS Mumbai); bank account numbers are encrypted with a dedicated key</li>
         <li>Every approval is written to a tamper-evident log, anchored daily to write-once storage — evidence for your bank, police and insurer</li>
         <li>We never ask for OTPs, banking passwords or remote access to your computer</li>
-        <li>Rupee pricing, cancel any month, works alongside your CA or IT partner</li>
+        <li>Billed in rupees, cancel any month, works alongside your CA or IT partner</li>
       </ul>
     </div>
   </section>
 
-  <section class="band tight"><div class="wrap"><CtaBand title="Find out if fraudsters can pose as you — free." text="Run the Exposure Check on your domain, then start a 14-day trial of Pay Verify and Watch. No card needed." primary={{ href: "/check", label: "Free Exposure Check" }} secondary={{ href: "/pricing", label: "See pricing" }} /></div></section>
+  <section class="band tight"><div class="wrap"><CtaBand title="Find out if fraudsters can pose as you — free." text="Run the Exposure Check on your domain, then start a 14-day trial of Pay Verify and Watch. No card needed." primary={{ href: "/check", label: "Free Exposure Check" }} secondary={{ href: "/quote", label: "Get a quote" }} /></div></section>
 
   <script define:vars={{ fixes: quiz.map((x) => x.fix) }}>
     const form = document.getElementById("quizForm"), out = document.getElementById("quizOut");
@@ -245,6 +247,7 @@ const quiz = [
     .gl-row span { display:block; color:var(--muted); font-size:14px; line-height:1.45; }
     .gl-row em { font-style:normal; font-weight:700; color:var(--accent); font-size:13.5px; white-space:nowrap; text-align:right; }
     @media (max-width:520px){ .gl-row { flex-direction:column; gap:4px; } .gl-row em { text-align:left; } }
+    .gl-q { display:flex; gap:8px; flex-wrap:wrap; padding:14px 20px 8px; border-top:1px solid var(--border); }
     .gl-foot { margin-top:16px; color:var(--muted); font-size:14.5px; }
     .why { display:grid; grid-template-columns:1fr 1.2fr; gap:48px; align-items:start; }
     @media (max-width:900px){ .why { grid-template-columns:1fr; gap:20px; } }

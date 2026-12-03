@@ -108,7 +108,7 @@ function Report({ r }) {
         <div className="xc-card">
           <h3>Have us fix it</h3>
           <p>Fixed-price fix packs: DMARC to reject in 30 days, website shield setup, or Microsoft 365 / Google Workspace hardening.</p>
-          <a className="btn btn-ghost" href={`/pricing/?domain=${encodeURIComponent(r.domain)}#fixpacks`}>See fix packs</a>
+          <a className="btn btn-ghost" href={`/quote?for=shield&need=fix_dmarc&domain=${encodeURIComponent(r.domain)}`}>Get these fixed — quote</a>
         </div>
       </div>
       <SendReport id={r.id} />

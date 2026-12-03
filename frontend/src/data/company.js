@@ -23,8 +23,8 @@ export const menus = [
         { href: "/business-shield", t: "Business Shield", d: "Watch + Pay Verify in one plan" },
       ]},
       { h: "Buy", items: [
-        { href: "/pricing", t: "Plans & pricing", d: "From ₹999/month, 14-day free trial" },
-        { href: "/pricing#fixpacks", t: "Fix packs", d: "DMARC, website shield, M365/Google hardening" },
+        { href: "/quote", t: "Get a quote", d: "Instant estimate for your business" },
+        { href: "/pricing", t: "Plans & fix packs", d: "Watch, Pay Verify, Business Shield · 14-day trial" },
         { href: "/app/", t: "Sign in to the app" },
       ]},
     ],
@@ -40,7 +40,7 @@ export const menus = [
         { href: "/ai-assurance#cost", t: "Cost & quality audit", d: "Lower LLM bills, measured" },
       ]},
       { h: "Security & compliance", items: [
-        { href: "/ai-assurance#security", t: "CERT-In AI audit readiness scan", d: "Prompt injection, agents, MCP — from ₹75K" },
+        { href: "/ai-assurance#security", t: "CERT-In AI audit readiness scan", d: "Prompt injection, agents, MCP" },
         { href: "/ai-assurance#compliance", t: "AI-BOM & pre-audit evidence", d: "CERT-In, DPDP, ISO 42001" },
         { href: "/ai-assurance#retainer", t: "Managed AI Assurance", d: "Monthly retainer" },
       ]},

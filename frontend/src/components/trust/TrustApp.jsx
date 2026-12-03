@@ -655,18 +655,17 @@ function Billing({ orgId, role, me }) {
       <h1>Billing</h1>
       <p>Current: <b>{d.entitlements.plan}</b>{d.planStatus && d.planStatus !== "none" ? ` (${d.planStatus})` : ""}{d.entitlements.plan === "trial" ? ` — trial ends ${when(d.trialEndsAt)}` : ""}{d.currentPeriodEnd ? ` · renews ${when(d.currentPeriodEnd)}` : ""}</p>
       <Err e={st.err} />{st.msg && <div className="ta-ok">{st.msg}</div>}
-      {!d.configured && <div className="ta-note">Online payment is being switched on. To subscribe now, email <a href="mailto:hello@anviinnovate.com">hello@anviinnovate.com</a> and we'll send a GST invoice.</div>}
+      <div className="ta-note">Plans are quoted for your business. <a href="/quote?for=shield">Get a quote</a> and we'll send a GST invoice to activate your plan.</div>
       <div className="ta-plans">
         {Object.entries(d.plans).map(([k, p]) => (
           <div key={k} className={`ta-plan ${d.plan === k ? "cur" : ""}`}>
             <h3>{p.name}</h3>
-            <div className="ta-price">₹{p.inr.toLocaleString("en-IN")}<span>/month + GST</span></div>
             <ul>
               <li>{p.domains} domain{p.domains > 1 ? "s" : ""}, {p.dailyScan ? "daily" : "weekly"} checks{p.deepScan ? " + deep checks" : ""}</li>
               <li>{p.payVerify ? `Payment verification, ${p.vendors} vendors` : "No payment verification"}</li>
               <li>{p.members} team members · WhatsApp alerts</li>
             </ul>
-            {manage && <button className="btn btn-sm btn-primary" disabled={!p.available || st.busy || d.plan === k} onClick={() => subscribe(k)}>{d.plan === k ? "Current plan" : p.available ? "Choose" : "Contact us"}</button>}
+            {manage && (d.plan === k ? <button className="btn btn-sm btn-primary" disabled>Current plan</button> : <a className="btn btn-sm btn-primary" href={`/quote?for=shield&need=${p.payVerify ? "pay_verify" : "watch"}`}>Get a quote</a>)}
           </div>
         ))}
       </div>
