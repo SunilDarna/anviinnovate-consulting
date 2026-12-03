@@ -40,8 +40,8 @@ export const menus = [
         { href: "/ai-assurance#cost", t: "Cost & quality audit", d: "Lower LLM bills, measured" },
       ]},
       { h: "Security & compliance", items: [
-        { href: "/ai-assurance#security", t: "AI security exposure scan", d: "Prompt injection, agents, MCP" },
-        { href: "/ai-assurance#compliance", t: "CERT-In / DPDP evidence pack", d: "For your empanelled auditor" },
+        { href: "/ai-assurance#security", t: "CERT-In AI audit readiness scan", d: "Prompt injection, agents, MCP — from ₹75K" },
+        { href: "/ai-assurance#compliance", t: "AI-BOM & pre-audit evidence", d: "CERT-In, DPDP, ISO 42001" },
         { href: "/ai-assurance#retainer", t: "Managed AI Assurance", d: "Monthly retainer" },
       ]},
     ],

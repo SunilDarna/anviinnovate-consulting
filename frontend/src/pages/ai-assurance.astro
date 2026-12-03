@@ -2,23 +2,23 @@
 import Base from "../layouts/Base.astro";
 import CtaBand from "../components/CtaBand.astro";
 const offers = [
+  { id: "security", t: "CERT-In AI audit readiness scan", p: "₹75K (one AI app) · ₹1.5–2.5 lakh (RAG / several apps) · ₹3–5 lakh (agents & MCP) · 2 weeks", d: "Prompt injection, data leakage, unsafe tool use and MCP risks tested with open methodology (garak, PyRIT, promptfoo, AgentDojo-style tasks, MCP scanners). Every finding comes with a fix, is reviewed and signed off by a person, and is mapped to CERT-In's AI security auditing guidelines, OWASP and MITRE ATLAS — so you know where you stand before the formal audit." },
+  { id: "compliance", t: "AI-BOM & pre-audit evidence pack (CERT-In / DPDP / ISO 42001)", p: "₹3–8 lakh · 3–4 weeks", d: "Your AI bill of materials (models, datasets, prompts, tools), risk tiering, controls and evidence, mapped to CERT-In's AI audit domains, the DPDP Rules, RBI's FREE-AI framework and ISO/IEC 42001. Higher-risk AI systems are audited by CERT-In-empanelled auditors: we get you ready and work alongside your auditor — we don't sign the audit." },
   { id: "value-audit", t: "AI Value Audit", p: "₹1.5–3 lakh · 2 weeks", d: "Inventory of every AI project and tool, ROI scoring, and a clear scale / fix / stop list. Includes shadow-AI discovery from your existing DNS, proxy and SaaS logs." },
+  { id: "quality", t: "Accuracy & evaluation harness", p: "₹2–3 lakh setup, then ₹75K–1.5 lakh/month", d: "Evaluation suites (promptfoo, DeepEval, Ragas, Langfuse) on your real use cases, wired into CI so regressions and hallucinations are caught before release." },
+  { id: "cost", t: "AI cost audit", p: "₹1 lakh + 20% of first-year measured savings", d: "Model routing, prompt caching, batch processing and prompt-trimming plan with before/after measurement. If we don't save you money, you pay only the base fee." },
   { id: "readiness", t: "Data & RAG readiness review", p: "₹2–4 lakh · 2–3 weeks", d: "Sources, permissions, quality and chunking for retrieval systems — including tests for permission leakage between users and teams." },
-  { id: "quality", t: "Quality & evaluation harness", p: "₹2–3 lakh setup, then ₹75K–1.5 lakh/month", d: "Evaluation suites (promptfoo / Langfuse) on your real use cases, wired into CI so regressions and hallucinations are caught before release." },
-  { id: "cost", t: "Cost & quality audit", p: "₹1 lakh + 20% of first-year measured savings", d: "Model routing, caching and prompt-trimming plan with before/after measurement. If we don't save you money, you pay only the base fee." },
-  { id: "security", t: "AI security exposure scan", p: "₹50K–1.5 lakh · 2 weeks", d: "Prompt injection, data leakage, agent tool misuse and MCP risks tested with open methodology (garak, PyRIT, promptfoo, AgentDojo-style tasks). Findings with fixes." },
-  { id: "compliance", t: "CERT-In / DPDP / ISO 42001 evidence pack", p: "₹3–8 lakh · 3–4 weeks", d: "Inventory, risk tiers, controls and evidence mapped to CERT-In's AI audit guidelines (§9.7 agentic AI), DPDP and ISO/IEC 42001 — packaged for your empanelled auditor. We help you produce evidence; we don't certify." },
-  { id: "retainer", t: "Managed AI Assurance", p: "₹1.5–4 lakh/month", d: "Monthly evaluation runs, cost review, red-team refresh, evidence upkeep and a named point of contact." },
+  { id: "retainer", t: "Managed AI Assurance", p: "₹1.5–4 lakh/month", d: "Monthly evaluation runs, cost review, red-team refresh, AI-BOM and evidence upkeep, and a named point of contact." },
 ];
 ---
-<Base full title="AI Production Assurance — fixed-price AI services | Anvi Innovate"
-  description="Fixed-price services that get AI into production safely: value audits, data readiness, evaluation, cost control, AI security scans and CERT-In/DPDP evidence packs. Priced in rupees.">
+<Base full title="AI Assurance — CERT-In AI audit readiness & fixed-price AI services | Anvi Innovate"
+  description="Fixed-price CERT-In AI audit readiness scans, AI-BOM and DPDP / ISO 42001 evidence, accuracy testing, AI cost audits and value audits for Indian companies using AI. Priced in rupees.">
   <section class="page-hero on-dark">
     <div class="wrap">
       <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>AI Assurance</span></nav>
       <span class="eyebrow">AI Production Assurance</span>
-      <h1>Most AI pilots never reach production. We fix the reasons why.</h1>
-      <p class="lede">Security is one of several reasons AI projects stall. Unclear value, data that isn't ready, unpredictable quality, rising cost and audit questions stop more of them. Each service below has a fixed scope and price, runs on open-source tools inside your own cloud, and leaves you with the result.</p>
+      <h1>Get your AI ready for CERT-In's security audit — and prove it works.</h1>
+      <p class="lede">CERT-In published AI security auditing guidelines in November 2026, and most Indian AI projects still stall before they scale. Security gaps, unclear value, data that isn't ready, unpredictable quality and rising cost are the usual reasons. Each service below has a fixed scope and price, runs on open-source tools inside your own cloud, and leaves you with the result.</p>
       <div class="actions"><a class="btn btn-glow" href="/contact?topic=automation#form">Book a 20-minute scoping call</a><a class="btn btn-outline-light" href="https://security.anviinnovate.com">Free guides & labs</a></div>
     </div>
   </section>
@@ -42,7 +42,7 @@ const offers = [
       <div class="tile"><h3>What you keep</h3><p>Every harness, test suite, policy and evidence document runs in your environment and stays with you when the engagement ends.</p></div>
     </div>
   </section>
-  <section class="band tight"><div class="wrap"><CtaBand title="Not sure where to start?" text="Most teams start with the AI Value Audit or the AI security exposure scan. Tell us what you're running and we'll recommend one." primary={{ href: "/contact?topic=automation#form", label: "Talk to us" }} secondary={{ href: "https://security.anviinnovate.com/guides/cert-in-ai-audit-agentic-controls/", label: "Read the CERT-In AI guide" }} /></div></section>
+  <section class="band tight"><div class="wrap"><CtaBand title="Not sure where to start?" text="Most teams start with the CERT-In AI audit readiness scan or the AI Value Audit. Tell us what you're running and we'll recommend one." primary={{ href: "/contact?topic=automation#form", label: "Talk to us" }} secondary={{ href: "https://security.anviinnovate.com/guides/cert-in-ai-audit-agentic-controls/", label: "Read the CERT-In AI guide" }} /></div></section>
   <style>
     .offers { display:grid; gap:14px; }
     .offer { display:grid; grid-template-columns:340px 1fr; gap:28px; padding:24px 0; border-top:1px solid var(--border); scroll-margin-top:90px; }
