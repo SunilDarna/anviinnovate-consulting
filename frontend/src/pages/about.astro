@@ -2,24 +2,23 @@
 import Base from "../layouts/Base.astro";
 import CtaBand from "../components/CtaBand.astro";
 import Icon from "../components/Icon.astro";
-import { proof } from "../data/site.js";
 import { company } from "../data/company.js";
 
 const values = [
   { icon: "eye", t: "Verifiable over impressive", d: "Deterministic policy, evidence you can check yourself, and claims we can back up." },
   { icon: "cloud", t: "Your data, your environment", d: "We design products that run where your data already lives." },
-  { icon: "users", t: "Engineers who've seen it break", d: "Our people learn from real production failures, not tutorials." },
+  { icon: "users", t: "Built from real incidents", d: "Every control we ship answers a fraud or failure that has actually happened." },
   { icon: "handshake", t: "Honest by default", d: "We say what our products can and can't do, and publish nothing we can't evidence." },
 ];
 ---
-<Base full title="About Anvi Innovate — AI Runtime Security & Forward Deployed AI Engineering"
+<Base full title="About Anvi Innovate — Business Shield & AI Assurance"
   description="Anvi Innovate protects growing businesses from payment fraud and AI-powered scams, and helps companies get AI into production safely.">
   <section class="page-hero on-dark">
     <div class="wrap">
       <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>About</span></nav>
       <span class="eyebrow">About us</span>
       <h1>Verify before you trust.</h1>
-      <p class="lede">Anvi Innovate builds the security layer that sits between your AI and the world — and supplies the engineers who take AI systems from a working demo to something a business can trust.</p>
+      <p class="lede">Anvi Innovate protects growing businesses from payment fraud and AI-powered scams, and helps companies that already use AI prove it is accurate, affordable and safe.</p>
     </div>
   </section>
 
@@ -32,7 +31,7 @@ const values = [
       <div class="muted story">
         <p>Teams are connecting language models to customer data, internal tools and payment systems. The failure modes are new — injected instructions, leaked secrets, agents acting outside their authority — and the existing security stack doesn't see them.</p>
         <p>Enterprise AI-security suites exist, but at six-figure annual prices and with your traffic flowing through someone else's cloud. We think every team shipping AI deserves runtime controls they can run themselves, read and verify.</p>
-        <p>So we build simple, verifiable controls — a payment gate, daily exposure monitoring and tamper-evident records — and we help AI-using teams with fixed-price assurance work and engineers who know how production AI fails.</p>
+        <p>So we build simple, verifiable controls — a payment gate, daily exposure monitoring and tamper-evident records — and we help AI-using teams with fixed-price assurance work: evaluations, cost reviews, security testing and audit evidence.</p>
       </div>
     </div>
   </section>
@@ -48,26 +47,15 @@ const values = [
           <span class="textlink">Explore Business Shield <span class="arrow"></span></span>
         </a>
         <a class="tile" href="/ai-assurance">
-          <span class="ico"><Icon name="users" /></span>
-          <h3>Forward Deployed AI Engineers</h3>
-          <p>Experienced, AI-native engineers embedded in your team, with assessed early-career engineers in a pod. Engaged through our vetted partner network; you interview everyone.</p>
-          <span class="textlink">Explore services <span class="arrow"></span></span>
+          <span class="ico"><Icon name="eye" /></span>
+          <h3>AI Assurance</h3>
+          <p>Fixed-price work for companies already using AI: value audits, data readiness, accuracy testing, cost reduction, AI security scans and CERT-In / DPDP evidence.</p>
+          <span class="textlink">Explore AI Assurance <span class="arrow"></span></span>
         </a>
       </div>
     </div>
   </section>
 
-  <section class="band dark">
-    <div class="wrap">
-      <div class="sec-head"><span class="eyebrow">How our engineers are trained</span><h2>Built from real incidents.</h2>
-        <p class="lede" style="color:#CBD5E1;">Every case was retrieved from a primary source — engineering blogs, published postmortems, applied research and regulatory findings — and fact-checked before it was taught.</p></div>
-      <div class="stats">
-        <div><strong>{proof.caseStudies}</strong><span>verified production case studies</span></div>
-        <div><strong>{proof.organisations}</strong><span>companies those cases come from</span></div>
-        <div><strong>{proof.scenarios}</strong><span>mandatory hands-on scenarios</span></div>
-      </div>
-    </div>
-  </section>
 
   <section class="band white">
     <div class="wrap">
@@ -88,7 +76,7 @@ const values = [
     </div>
   </section>
 
-  <section class="band tight" style="padding-top:0;"><div class="wrap"><CtaBand title="Let's talk about your AI stack." text="Whether you need runtime security, engineers, or both — start with a 15-minute conversation." /></div></section>
+  <section class="band tight" style="padding-top:0;"><div class="wrap"><CtaBand title="Let's talk about your AI stack." text="Whether you need payment-fraud protection, AI assurance, or both — start with a 15-minute conversation." /></div></section>
 
   <style>
     .two-col { display:grid; grid-template-columns:1fr 1.2fr; gap:56px; align-items:start; }

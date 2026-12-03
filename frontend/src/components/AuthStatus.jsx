@@ -42,8 +42,7 @@ export default function AuthStatus() {
       {open && (
         <div role="menu" style={{ position: "absolute", top: "calc(100% + 8px)", right: 0, minWidth: 180, background: "#fff",
           border: "1px solid var(--border)", borderRadius: 10, boxShadow: "var(--shadow)", padding: 6, zIndex: 60 }}>
-          <a role="menuitem" href="/account" style={menuItem}>My account</a>
-          <a role="menuitem" href="/account" style={menuItem}>Profile &amp; settings</a>
+          <a role="menuitem" href="/app/" style={menuItem}>Open app</a>
           <button role="menuitem" onClick={logout} style={{ ...menuItem, width: "100%", textAlign: "left", background: "none", border: "none", cursor: "pointer", font: "inherit", color: "var(--error)" }}>Sign out</button>
         </div>
       )}

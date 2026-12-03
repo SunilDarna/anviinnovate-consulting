@@ -13,7 +13,7 @@ function safeNext() {
   } catch { return null; }
 }
 
-export default function GoogleLogin({ redirectTo = "/account" }) {
+export default function GoogleLogin({ redirectTo = "/app/" }) {
   const [status, setStatus] = useState("idle");
   const clientRef = useRef(null);
 

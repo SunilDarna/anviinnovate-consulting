@@ -6,22 +6,21 @@ import { company } from "../data/company.js";
 const intents = [
   { topic: "demo", icon: "shield", t: "Book a walkthrough", d: "15 minutes on Watch, Pay Verify or AI Assurance for your business.", cta: "Book a walkthrough" },
   { topic: "incident", icon: "alert", t: "AI security concern", d: `Prompt injection, data exposure or an agent misbehaving. Triaged first — reply ${company.incidentSla}.`, cta: "Report a concern", urgent: true },
-  { topic: "engineers", icon: "users", t: "Hire AI engineers", d: "Forward Deployed AI Engineers for your team.", cta: "Start a request", href: "/clients" },
+  { topic: "automation", icon: "eye", t: "AI Assurance", d: "Value audit, accuracy testing, cost review or CERT-In / DPDP evidence for your AI.", cta: "Ask about AI Assurance" },
   { topic: "partnership", icon: "handshake", t: "CA & IT partners", d: "Protect your clients and earn a recurring share. Press inquiries welcome too.", cta: "Get in touch" },
 ];
 const topics = [
   ["demo", "Product walkthrough (Watch / Pay Verify)"],
   ["pricing", "Pricing, plans & invoicing"],
   ["incident", "AI security concern / incident"],
-  ["engineers", "Forward Deployed AI Engineers"],
   ["automation", "AI Production Assurance services"],
   ["partnership", "CA / IT partner programme"],
   ["press", "Press & analyst"],
   ["other", "Something else"],
 ];
 ---
-<Base full title="Contact Anvi Innovate — Book a Demo, Report a Security Concern, Hire AI Engineers"
-  description="Contact Anvi Innovate: book a walkthrough, report a payment-fraud or AI security concern, hire Forward Deployed AI Engineers, or reach partnerships and press. We reply within one business day.">
+<Base full title="Contact Anvi Innovate — Book a Demo or Report a Security Concern"
+  description="Contact Anvi Innovate: book a walkthrough, report a payment-fraud or AI security concern, ask about AI Assurance, or reach partnerships and press. We reply within one business day.">
   <section class="page-hero on-dark">
     <div class="wrap">
       <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>Contact</span></nav>
@@ -113,9 +112,9 @@ const topics = [
           </ol>
         </div>
         <div class="card">
-          <h3>Hiring engineers?</h3>
-          <p class="muted" style="margin:0 0 14px;">Use the structured hiring request — role, headcount and timeline — for a faster shortlist.</p>
-          <a class="btn btn-ghost btn-sm" href="/clients">Hiring request <span class="arrow"></span></a>
+          <h3>Not sure where to start?</h3>
+          <p class="muted" style="margin:0 0 14px;">Run the free Exposure Check on your domain — it takes 15 seconds and shows what attackers can see.</p>
+          <a class="btn btn-ghost btn-sm" href="/check">Free Exposure Check <span class="arrow"></span></a>
         </div>
       </aside>
     </div>

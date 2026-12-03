@@ -48,21 +48,6 @@ export const menus = [
     feature: { href: "https://security.anviinnovate.com/guides/cert-in-ai-audit-agentic-controls/", k: "Guide", t: "CERT-In AI audit checklist for agents & MCP", d: "What §9.7 asks for and the evidence auditors expect." },
   },
   {
-    label: "Services",
-    cols: [
-      { h: "Engineering", items: [
-        { href: "/clients", t: "Forward Deployed AI Engineers", d: "AI-native engineers embedded in your team" },
-        { href: "/services/hire-train-deploy", t: "Engagement models", d: "Contract, C2H, hire-train-deploy" },
-        { href: "/commercials", t: "Commercials", d: "How engagements are priced" },
-      ]},
-      { h: "Partners", items: [
-        { href: "/business-shield#partners", t: "CA & IT partner programme", d: "Protect your clients, earn recurring share" },
-        { href: "/partners", t: "Engineering partner network" },
-        { href: "/commitments", t: "Our commitments" },
-      ]},
-    ],
-  },
-  {
     label: "Resources",
     cols: [
       { h: "Learn", items: [
@@ -82,7 +67,7 @@ export const menus = [
     cols: [
       { h: "Anvi Innovate", items: [
         { href: "/about", t: "About us" },
-        { href: "/vendor", t: "Vendor onboarding" },
+        { href: "/business-shield#partners", t: "CA & IT partner programme" },
         { href: "/contact", t: "Contact" },
       ]},
     ],

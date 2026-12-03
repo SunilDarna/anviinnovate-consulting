@@ -8,7 +8,7 @@ const offers = [
   { id: "cost", t: "Cost & quality audit", p: "₹1 lakh + 20% of first-year measured savings", d: "Model routing, caching and prompt-trimming plan with before/after measurement. If we don't save you money, you pay only the base fee." },
   { id: "security", t: "AI security exposure scan", p: "₹50K–1.5 lakh · 2 weeks", d: "Prompt injection, data leakage, agent tool misuse and MCP risks tested with open methodology (garak, PyRIT, promptfoo, AgentDojo-style tasks). Findings with fixes." },
   { id: "compliance", t: "CERT-In / DPDP / ISO 42001 evidence pack", p: "₹3–8 lakh · 3–4 weeks", d: "Inventory, risk tiers, controls and evidence mapped to CERT-In's AI audit guidelines (§9.7 agentic AI), DPDP and ISO/IEC 42001 — packaged for your empanelled auditor. We help you produce evidence; we don't certify." },
-  { id: "retainer", t: "Managed AI Assurance", p: "₹1.5–4 lakh/month", d: "Monthly evaluation runs, cost review, red-team refresh, evidence upkeep and a named engineer. Forward Deployed AI Engineers available on request." },
+  { id: "retainer", t: "Managed AI Assurance", p: "₹1.5–4 lakh/month", d: "Monthly evaluation runs, cost review, red-team refresh, evidence upkeep and a named point of contact." },
 ];
 ---
 <Base full title="AI Production Assurance — fixed-price AI services | Anvi Innovate"
@@ -38,11 +38,11 @@ const offers = [
   <section class="band">
     <div class="wrap grid g3">
       <div class="tile"><h3>Why not build it yourselves?</h3><p>You can — but most teams lack the evaluation, security and compliance specialists, and internal AI builds succeed far less often than vendor-partnered ones in published research. We bring the method and hand it over.</p></div>
-      <div class="tile"><h3>Why us?</h3><p>India-specific compliance (CERT-In, DPDP, RBI), rupee pricing, open-source tooling you keep, and engineers who've worked on production AI systems.</p></div>
+      <div class="tile"><h3>Why us?</h3><p>India-specific compliance (CERT-In, DPDP, RBI), rupee pricing, open-source tooling you keep, and a team that has worked on production AI systems.</p></div>
       <div class="tile"><h3>What you keep</h3><p>Every harness, test suite, policy and evidence document runs in your environment and stays with you when the engagement ends.</p></div>
     </div>
   </section>
-  <section class="band tight"><div class="wrap"><CtaBand title="Not sure where to start?" text="Most teams start with the AI Value Audit or the AI security exposure scan. Tell us what you're running and we'll recommend one." primary={{ href: "/contact?topic=automation#form", label: "Talk to us" }} secondary={{ href: "/clients", label: "Hire AI engineers" }} /></div></section>
+  <section class="band tight"><div class="wrap"><CtaBand title="Not sure where to start?" text="Most teams start with the AI Value Audit or the AI security exposure scan. Tell us what you're running and we'll recommend one." primary={{ href: "/contact?topic=automation#form", label: "Talk to us" }} secondary={{ href: "https://security.anviinnovate.com/guides/cert-in-ai-audit-agentic-controls/", label: "Read the CERT-In AI guide" }} /></div></section>
   <style>
     .offers { display:grid; gap:14px; }
     .offer { display:grid; grid-template-columns:340px 1fr; gap:28px; padding:24px 0; border-top:1px solid var(--border); scroll-margin-top:90px; }
