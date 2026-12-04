@@ -14,7 +14,8 @@ export const billingRoutes = [
       configured: !!cfg, keyId: cfg?.keyId || null,
       plan: org.plan, planStatus: org.planStatus, subscriptionId: org.subscriptionId || null, currentPeriodEnd: org.currentPeriodEnd || null,
       trialEndsAt: org.trialEndsAt, entitlements: entitlements(org),
-      plans: Object.fromEntries(PAID_PLANS.map((k) => [k, { ...PLANS[k], available: !!cfg?.plans?.[k] }])),
+      // Prices are quoted per business, so plan prices are never sent to the browser.
+      plans: Object.fromEntries(PAID_PLANS.map((k) => { const { inr, ...plan } = PLANS[k]; return [k, { ...plan, available: !!cfg?.plans?.[k] }]; })),
     };
   }],
 

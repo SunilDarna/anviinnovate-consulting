@@ -274,7 +274,6 @@ Resources:
       Events:
         ConfirmGet: { Type: HttpApi, Properties: { ApiId: !Ref Api, Path: "/confirm/{token}", Method: GET } }
         ConfirmPost: { Type: HttpApi, Properties: { ApiId: !Ref Api, Path: "/confirm/{token}", Method: POST } }
-        BillingGet: { Type: HttpApi, Properties: { ApiId: !Ref Api, Path: "/billing/{proxy+}", Method: GET } }
         BillingPost: { Type: HttpApi, Properties: { ApiId: !Ref Api, Path: "/billing/{proxy+}", Method: POST } }
         QuotePost: { Type: HttpApi, Properties: { ApiId: !Ref Api, Path: /quote, Method: POST } }
 

@@ -5,8 +5,8 @@ Astro (static) + React islands, hosted on S3 + CloudFront (stack `anviinnovate`,
 ## Information architecture (Dec 2026)
 | Section | Pages |
 |---|---|
-| Products | `/check` (free Exposure Check), `/business-shield` (Watch + Pay Verify), `/pricing` (plans + fix packs), `/app/` (customer app), `/app/approve/` (passkey approvals), `/confirm` (vendor confirmation) |
-| AI Assurance | `/ai-assurance` (fixed-price AI services) |
+| Products | `/check` (free Exposure Check), `/business-shield` (Watch + Pay Verify), `/pricing` (plans + fix packs, no prices), `/quote` (quote estimator), `/app/` (customer app), `/app/approve/` (passkey approvals), `/confirm` (vendor confirmation) |
+| AI Assurance | `/ai-assurance` (AI services, quoted per engagement) |
 | Services | `/clients` (Forward Deployed AI Engineers), `/services/hire-train-deploy`, `/commercials`, `/partners`, `/commitments` |
 | Resources | Security Hub (security.anviinnovate.com), `/faq`, `/trust`, `/security`, `/privacy`, `/terms` |
 | Company | `/about`, `/vendor`, `/contact` |

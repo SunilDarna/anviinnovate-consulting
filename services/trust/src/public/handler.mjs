@@ -1,7 +1,6 @@
 // Public, unauthenticated endpoints:
 //   GET  /confirm/:token            vendor sees what they are confirming
 //   POST /confirm/:token            vendor confirms or denies a bank-detail change
-//   GET  /billing/fixpacks          list of one-time fix packs
 //   POST /billing/fixpack/order     create a Razorpay order for a fix pack
 //   POST /billing/fixpack/confirm   verify checkout signature
 //   POST /billing/webhook           Razorpay webhook (signature verified, idempotent)
@@ -70,11 +69,6 @@ const routes = router([
       await notifyOrg(c.orgId, { severity: "info", kind: "vendor_confirmed", title: `${c.vendorName} confirmed the account ending ${c.tail}`, body: "The vendor confirmed via the link sent to the email on record. You can now approve the change.", link: "/app/#approvals" });
     }
     return { ok: true };
-  }],
-
-  ["GET", "/billing/fixpacks", async () => {
-    const cfg = await config();
-    return { configured: !!cfg, keyId: cfg?.keyId || null, packs: FIX_PACKS };
   }],
 
   ["POST", "/billing/fixpack/order", async ({ event, body }) => {

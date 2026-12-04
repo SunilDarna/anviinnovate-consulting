@@ -11,7 +11,7 @@ Legend: 🔴 blocks revenue or creates risk now · 🟠 needed before the first 
 | # | Action | Why | How | Status |
 |---|---|---|---|---|
 | 1.1 🔴 | **Request Amazon SES production access** (us-east-1) | Until then, alert and report emails only reach verified addresses — customers won't get emails | AWS console → SES (us-east-1) → Account dashboard → *Request production access*. Use case: transactional security alerts and requested reports; mention opt-in and unsubscribe. Usually approved in ~24 h | ☐ |
-| 1.2 🔴 | **Create a Razorpay account** (business KYC with Udyam/GST) | Online subscriptions and fix-pack payments | Create 6 monthly plans (₹999, ₹2,499, ₹1,499, ₹4,999, ₹9,999, ₹5,999), webhook to `https://trust-api.anviinnovate.com/billing/webhook`, then store keys in SSM — see `docs/trust/integrations.md` | ☐ |
+| 1.2 🔴 | **Create a Razorpay account** (business KYC with Udyam/GST) | Online subscriptions and fix-pack payments | Create 6 monthly plans (prices in `services/trust/src/lib/plans.mjs`), webhook to `https://trust-api.anviinnovate.com/billing/webhook`, then store keys in SSM — see `docs/trust/integrations.md` | ☐ |
 | 1.3 🟠 | **Decide GST treatment** of plan prices (inclusive or exclusive) and add GSTIN on invoices | Razorpay invoices and the pricing page say "+ GST" | Talk to your CA; update Razorpay plan amounts if GST-inclusive | ☐ |
 | 1.4 🟠 | **WhatsApp Business (Meta Cloud API)** | WhatsApp alerts (email + in-app work already) | Verify the business in Meta Business Manager, add a phone number, create the utility template `anvi_alert` (body in `docs/trust/integrations.md`), generate a permanent system-user token, store `/anvi/trust/whatsapp` in SSM | ☐ |
 | 1.5 🟢 | **Cashfree Verification Suite** account | Live bank-account name match and GSTIN lookup | Sign up, enable *2FA public key*, store `/anvi/trust/cashfree` with `publicKey` in SSM. Offline checks work without it | ☐ |
@@ -47,7 +47,7 @@ Legend: 🔴 blocks revenue or creates risk now · 🟠 needed before the first 
 |---|---|---|
 | 4.1 🔴 | Run the Exposure Check on 20 target companies' domains and use the findings to open conversations (only share a company's report with that company) | ☐ |
 | 4.2 🔴 | Recruit **3 CA firms** for the Pay Verify pilot (10 SMBs). Offer: free trial for clients + recurring share. Use the CA pitch in the internal hub playbooks | ☐ |
-| 4.3 🟠 | Week-8 go/no-go (31 Jan 2027): ≥5 of 10 pilots willing to pay ≥₹1,499/month, ≥2 CA firms reselling, ≥1 real fraud attempt caught | ☐ |
+| 4.3 🟠 | Week-8 go/no-go (31 Jan 2027): ≥5 of 10 pilots willing to pay for Pay Verify, ≥2 CA firms reselling, ≥1 real fraud attempt caught | ☐ |
 | 4.4 🟠 | Line up first **AI Assurance** engagement (AI Value Audit or AI security exposure scan) through your network | ☐ |
 | 4.5 🟢 | Post the free Exposure Check in CA, industry and founder WhatsApp/LinkedIn groups | ☐ |
 

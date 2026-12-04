@@ -21,4 +21,9 @@ export function effectivePlan(org, now = Date.now()) {
   return "free";
 }
 
-export const entitlements = (org, now) => ({ plan: effectivePlan(org, now), ...PLANS[effectivePlan(org, now)] });
+// What an org may use. The plan price stays server-side: plans are quoted per business.
+export function entitlements(org, now) {
+  const plan = effectivePlan(org, now);
+  const { inr, ...limits } = PLANS[plan];
+  return { plan, ...limits };
+}

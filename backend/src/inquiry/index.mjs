@@ -1,6 +1,5 @@
 // POST /inquiry — general contact-hub submissions (demo requests, security
 // concerns, partnerships, press). Stores the inquiry and notifies the team.
-// Distinct from /client-lead, which captures structured engineer-hiring demand.
 import { randomUUID } from "node:crypto";
 import { PutCommand } from "@aws-sdk/lib-dynamodb";
 import { ddb, TABLE } from "../lib/dynamo.mjs";

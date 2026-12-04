@@ -12,7 +12,7 @@ Stack: `anvi-trust` (ap-south-1). Outputs: `ApiUrl`, `TableName`, `AnchorBucket`
 ## Configuration
 | What | Where |
 |---|---|
-| Plans/prices/limits | `services/trust/src/lib/plans.mjs` (deploy to change) |
+| Plans/limits (prices are used only by the quote estimator and Razorpay) | `services/trust/src/lib/plans.mjs` (deploy to change) |
 | Payment/verification/WhatsApp credentials | SSM `/anvi/trust/{razorpay,cashfree,whatsapp}` — see [integrations.md](integrations.md) |
 | Fingerprint pepper | SSM `/anvi/trust/fingerprint_pepper` (created once by the deploy script — **never** change casually) |
 | Scan limits | `SCAN_PER_IP_HOURLY`, `SCAN_GLOBAL_DAILY` env vars (defaults 10, 3000) |

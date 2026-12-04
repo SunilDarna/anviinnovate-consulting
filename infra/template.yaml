@@ -5,10 +5,6 @@ Description: >
   HTTP API + Lambdas, DynamoDB single table, and SES domain identity (DKIM/SPF/DMARC).
 
 Parameters:
-  AdminEmails:
-    Type: String
-    Default: darnasunil@gmail.com
-    Description: Comma-separated emails granted the admin role in the portal.
   GoogleClientId:
     Type: String
     Default: "736690706364-54tc00o4sdod1d02vdalqc9slpa67ao5.apps.googleusercontent.com"
@@ -32,10 +28,10 @@ Parameters:
   NotifyEmail:
     Type: String
     Default: hello@anviinnovate.com
-    Description: Internal recipient for new client-lead notifications.
+    Description: Internal recipient for new contact-form notifications.
   CooldownBypassEmails:
     Type: String
-    Default: darnasunil@gmail.com
+    Default: ""
     Description: TEMPORARY test mode — comma-separated emails that skip the assessment cooldown. Set "" to disable.
 
 Globals:
@@ -144,21 +140,6 @@ Resources:
       Events:
         Post: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: /auth/logout, Method: POST } }
 
-  ClientLeadFn:
-    Type: AWS::Serverless::Function
-    Properties:
-      Handler: src/clientLead/index.handler
-      CodeUri: ../backend/
-      Policies:
-        - SSMParameterReadPolicy: { ParameterName: anviinnovate/email/zeptomail }
-        - DynamoDBCrudPolicy: { TableName: !Ref Table }
-        - SSMParameterReadPolicy: { ParameterName: anviinnovate/auth/session_jwt_secret }
-        - Statement:
-            - Effect: Allow
-              Action: [ses:SendEmail, ses:SendRawEmail]
-              Resource: !Sub "arn:aws:ses:${AWS::Region}:${AWS::AccountId}:identity/*"
-      Events:
-        Post: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: /client-lead, Method: POST } }
 
   InquiryFn:
     Type: AWS::Serverless::Function
@@ -175,59 +156,9 @@ Resources:
       Events:
         Post: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: /inquiry, Method: POST } }
 
-  MeOverviewFn:
-    Type: AWS::Serverless::Function
-    Properties:
-      Handler: src/meOverview/index.handler
-      CodeUri: ../backend/
-      Policies:
-        - DynamoDBReadPolicy: { TableName: !Ref Table }
-        - DynamoDBReadPolicy: { TableName: !Ref Table, IndexName: GSI1 }
-        - SSMParameterReadPolicy: { ParameterName: anviinnovate/auth/session_jwt_secret }
-      Events:
-        Get: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: /me/overview, Method: GET } }
 
-  ProfileUpdateFn:
-    Type: AWS::Serverless::Function
-    Properties:
-      Handler: src/profileUpdate/index.handler
-      CodeUri: ../backend/
-      Policies:
-        - DynamoDBCrudPolicy: { TableName: !Ref Table }
-        - SSMParameterReadPolicy: { ParameterName: anviinnovate/auth/session_jwt_secret }
-      Events:
-        Post: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: /profile, Method: POST } }
 
-  # Portal API — one function, internal routing. Covers requirements,
-  # engineers, submissions, placements/commission and the admin console.
-  PortalFn:
-    Type: AWS::Serverless::Function
-    Properties:
-      CodeUri: ../backend/
-      Handler: src/portal/index.handler
-      Environment:
-        Variables:
-          TABLE_NAME: !Ref Table
-          ADMIN_EMAILS: !Ref AdminEmails
-      Policies:
-        - DynamoDBCrudPolicy: { TableName: !Ref Table }
-        # verifySession reads the JWT signing key from SSM. Without this the
-        # fetch throws, verifySession swallows it and returns null, and every
-        # authenticated request 401s even though the cookie arrived intact.
-        - SSMParameterReadPolicy: { ParameterName: anviinnovate/auth/session_jwt_secret }
-      Events:
-        Any: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: "/portal/{proxy+}", Method: ANY } }
 
-  ClientLeadUpdateFn:
-    Type: AWS::Serverless::Function
-    Properties:
-      Handler: src/clientLeadUpdate/index.handler
-      CodeUri: ../backend/
-      Policies:
-        - DynamoDBCrudPolicy: { TableName: !Ref Table }
-        - SSMParameterReadPolicy: { ParameterName: anviinnovate/auth/session_jwt_secret }
-      Events:
-        Post: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: /client-lead/update, Method: POST } }
 
   # ------------------------------------------------------------------ Hosting
   SiteBucket:

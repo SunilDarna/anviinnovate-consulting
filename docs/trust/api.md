@@ -15,7 +15,6 @@ Authenticated routes need the `anvi_session` cookie (send with `credentials: "in
 |---|---|---|---|
 | GET | `/confirm/:token` | — | Vendor sees org name, vendor name, account tail. |
 | POST | `/confirm/:token` | `{ decision: confirm\|deny, last4, note? }` | 3 wrong `last4` tries locks the link. Deny blocks the vendor and alerts critically. |
-| GET | `/billing/fixpacks` | — | Fix packs and whether payments are configured. |
 | POST | `/billing/fixpack/order` | `{ pack, email, domain }` | Creates a Razorpay order (amount set server-side). |
 | POST | `/billing/fixpack/confirm` | `{ orderId, paymentId, signature }` | Verifies checkout signature. |
 | POST | `/billing/webhook` | Razorpay event | `X-Razorpay-Signature` HMAC verified; idempotent on `X-Razorpay-Event-Id`. |

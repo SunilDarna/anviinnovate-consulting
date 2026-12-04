@@ -9,7 +9,7 @@ Parameter `/anvi/trust/razorpay`:
   "plans": { "watch_starter": "plan_xxx", "watch_business": "plan_xxx", "pv_starter": "plan_xxx",
              "pv_growth": "plan_xxx", "pv_pro": "plan_xxx", "shield": "plan_xxx" } }
 ```
-1. In the Razorpay dashboard create monthly plans matching `src/lib/plans.mjs` prices (₹999, ₹2,499, ₹1,499, ₹4,999, ₹9,999, ₹5,999 + GST as configured).
+1. In the Razorpay dashboard create one monthly plan per paid plan in `src/lib/plans.mjs`, using the prices there (+ GST as configured).
 2. Webhook URL `https://trust-api.anviinnovate.com/billing/webhook`, events: `subscription.*`, `payment.captured`, `order.paid`; copy the secret into `webhookSecret`.
 3. Store the parameter:
 ```bash

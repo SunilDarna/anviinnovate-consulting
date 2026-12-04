@@ -5,8 +5,8 @@ Anvi Trust is the product backend behind three offers:
 | Offer | Audience | Where |
 |---|---|---|
 | **Exposure Check** (free) | Any business with a domain | `anviinnovate.com/check` |
-| **Watch** (₹999+/month) | Businesses that want daily monitoring | `anviinnovate.com/app/#watch` |
-| **Pay Verify** (₹1,499+/month) | Finance teams paying vendors | `anviinnovate.com/app/` |
+| **Watch** (quoted per business) | Businesses that want daily monitoring | `anviinnovate.com/app/#watch` |
+| **Pay Verify** (quoted per business) | Finance teams paying vendors | `anviinnovate.com/app/` |
 
 All three share one core: **log → notify → prevent**, with a tamper-evident record.
 
