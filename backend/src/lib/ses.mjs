@@ -1,6 +1,17 @@
-// SES email helper. Sends are best-effort: a sandbox/throttle/identity failure
-// is logged and swallowed so it never breaks the API response.
+// Email helper: Zoho ZeptoMail when configured, Amazon SES otherwise. Sends are
+// best-effort: a failure is logged and swallowed so it never breaks the API response.
 import { SESClient, SendEmailCommand } from "@aws-sdk/client-ses";
+import { getSecret } from "./ssm.mjs";
+import { zeptoSend, ZEPTO_PARAM } from "./zeptomail.mjs";
+
+// Looked up once per warm container; "not configured" is re-checked every 5 minutes.
+let zcfg = null, zAt = 0;
+async function zepto() {
+  if (zcfg?.token || Date.now() - zAt < 300000) return zcfg;
+  zAt = Date.now();
+  try { zcfg = JSON.parse(await getSecret(ZEPTO_PARAM)); } catch { zcfg = null; }
+  return zcfg;
+}
 
 const ses = new SESClient({});
 const FROM = process.env.FROM_EMAIL || "hello@anviinnovate.com";
@@ -14,6 +25,12 @@ function withFooter(html) {
 
 export async function sendEmail({ to, subject, html, text }) {
   if (!to) return false;
+  const z = await zepto();
+  if (z?.token) {
+    const r = await zeptoSend(z, { to, subject, html: withFooter(html), text, from: FROM });
+    if (r.sent) return true;
+    console.error("ZeptoMail send failed, falling back to SES", { reason: r.reason, detail: r.detail });
+  }
   try {
     await ses.send(new SendEmailCommand({
       Source: FROM,

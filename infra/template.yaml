@@ -150,6 +150,7 @@ Resources:
       Handler: src/clientLead/index.handler
       CodeUri: ../backend/
       Policies:
+        - SSMParameterReadPolicy: { ParameterName: anviinnovate/email/zeptomail }
         - DynamoDBCrudPolicy: { TableName: !Ref Table }
         - SSMParameterReadPolicy: { ParameterName: anviinnovate/auth/session_jwt_secret }
         - Statement:
@@ -165,6 +166,7 @@ Resources:
       Handler: src/inquiry/index.handler
       CodeUri: ../backend/
       Policies:
+        - SSMParameterReadPolicy: { ParameterName: anviinnovate/email/zeptomail }
         - DynamoDBWritePolicy: { TableName: !Ref Table }
         - Statement:
             - Effect: Allow

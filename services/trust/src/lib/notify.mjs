@@ -1,7 +1,8 @@
-// Notifications: in-app (always), email via SES, WhatsApp via Meta Cloud API (when configured).
+// Notifications: in-app (always), email via Zoho ZeptoMail (SES fallback), WhatsApp via Meta Cloud API (when configured).
 // Approvals are NEVER taken over WhatsApp — messages only carry a link to the passkey page.
 import { SESClient, SendEmailCommand } from "@aws-sdk/client-ses";
 import { env, jsonParam } from "./config.mjs";
+import { zeptoSend, ZEPTO_PARAM } from "./zeptomail.mjs";
 import { put, nowIso, ttlIn, query } from "./db.mjs";
 import { randomId } from "./crypto.mjs";
 
@@ -10,6 +11,12 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 
 export async function sendEmail({ to, subject, text, html }) {
   if (!to) return { sent: false, reason: "no_recipient" };
+  const zcfg = await jsonParam(ZEPTO_PARAM, { region: "us-east-1" }).catch(() => null);
+  if (zcfg?.token) {
+    const z = await zeptoSend(zcfg, { to, subject, text, html: html || `<pre style="font-family:system-ui,sans-serif;white-space:pre-wrap">${esc(text)}</pre>`, from: env.fromEmail() });
+    if (z.sent) return z;
+    console.warn(JSON.stringify({ level: "warn", msg: "zepto_send_failed_fallback_ses", reason: z.reason, detail: z.detail }));
+  }
   try {
     await ses.send(new SendEmailCommand({
       Source: `Anvi Innovate <${env.fromEmail()}>`,
@@ -22,7 +29,7 @@ export async function sendEmail({ to, subject, text, html }) {
         },
       },
     }));
-    return { sent: true };
+    return { sent: true, via: "ses" };
   } catch (e) {
     console.warn(JSON.stringify({ level: "warn", msg: "ses_send_failed", err: e?.name }));
     return { sent: false, reason: e?.name || "error" };

@@ -239,7 +239,7 @@ Resources:
         - KMSDecryptPolicy: { KeyId: !Ref FieldKey }
         - Statement:
             - { Effect: Allow, Action: [ses:SendEmail], Resource: !Sub "arn:aws:ses:${SesRegion}:${AWS::AccountId}:identity/*" }
-            - { Effect: Allow, Action: [ssm:GetParameter], Resource: [!Sub "arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/anvi/trust/*", !Sub "arn:aws:ssm:${SessionKeyRegion}:${AWS::AccountId}:parameter/anviinnovate/auth/session_jwt_secret"] }
+            - { Effect: Allow, Action: [ssm:GetParameter], Resource: [!Sub "arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/anvi/trust/*", !Sub "arn:aws:ssm:${SessionKeyRegion}:${AWS::AccountId}:parameter/anviinnovate/auth/session_jwt_secret", !Sub "arn:aws:ssm:us-east-1:${AWS::AccountId}:parameter/anviinnovate/email/zeptomail"] }
       Events:
         Me: { Type: HttpApi, Properties: { ApiId: !Ref Api, Path: /me, Method: GET } }
         MeAny: { Type: HttpApi, Properties: { ApiId: !Ref Api, Path: "/me/{proxy+}", Method: POST } }
@@ -270,7 +270,7 @@ Resources:
         - DynamoDBCrudPolicy: { TableName: !Ref Table }
         - Statement:
             - { Effect: Allow, Action: [ses:SendEmail], Resource: !Sub "arn:aws:ses:${SesRegion}:${AWS::AccountId}:identity/*" }
-            - { Effect: Allow, Action: [ssm:GetParameter], Resource: !Sub "arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/anvi/trust/*" }
+            - { Effect: Allow, Action: [ssm:GetParameter], Resource: [!Sub "arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/anvi/trust/*", !Sub "arn:aws:ssm:us-east-1:${AWS::AccountId}:parameter/anviinnovate/email/zeptomail"] }
       Events:
         ConfirmGet: { Type: HttpApi, Properties: { ApiId: !Ref Api, Path: "/confirm/{token}", Method: GET } }
         ConfirmPost: { Type: HttpApi, Properties: { ApiId: !Ref Api, Path: "/confirm/{token}", Method: POST } }
@@ -301,7 +301,7 @@ Resources:
         - Statement:
             - { Effect: Allow, Action: [s3:PutObject], Resource: !Sub "${AnchorBucket.Arn}/*" }
             - { Effect: Allow, Action: [ses:SendEmail], Resource: !Sub "arn:aws:ses:${SesRegion}:${AWS::AccountId}:identity/*" }
-            - { Effect: Allow, Action: [ssm:GetParameter], Resource: !Sub "arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/anvi/trust/*" }
+            - { Effect: Allow, Action: [ssm:GetParameter], Resource: [!Sub "arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/anvi/trust/*", !Sub "arn:aws:ssm:us-east-1:${AWS::AccountId}:parameter/anviinnovate/email/zeptomail"] }
       Events:
         WatchDispatch:
           Type: ScheduleV2
@@ -335,7 +335,7 @@ Resources:
         - DynamoDBCrudPolicy: { TableName: !Ref Table }
         - Statement:
             - { Effect: Allow, Action: [ses:SendEmail], Resource: !Sub "arn:aws:ses:${SesRegion}:${AWS::AccountId}:identity/*" }
-            - { Effect: Allow, Action: [ssm:GetParameter], Resource: !Sub "arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/anvi/trust/*" }
+            - { Effect: Allow, Action: [ssm:GetParameter], Resource: [!Sub "arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/anvi/trust/*", !Sub "arn:aws:ssm:us-east-1:${AWS::AccountId}:parameter/anviinnovate/email/zeptomail"] }
       Events:
         Queue:
           Type: SQS
