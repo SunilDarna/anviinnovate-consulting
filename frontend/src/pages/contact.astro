@@ -4,23 +4,24 @@ import Icon from "../components/Icon.astro";
 import { company } from "../data/company.js";
 
 const intents = [
-  { topic: "demo", icon: "shield", t: "Book a walkthrough", d: "15 minutes on Watch, Pay Verify or AI Assurance for your business.", cta: "Book a walkthrough" },
+  { topic: "pilot", icon: "shield", t: "AI Attack Monitor early access", d: "For companies with AI live in production. Tell us what you run.", cta: "Request early access" },
   { topic: "incident", icon: "alert", t: "AI security concern", d: `Prompt injection, data exposure or an agent misbehaving. Triaged first — reply ${company.incidentSla}.`, cta: "Report a concern", urgent: true },
   { topic: "automation", icon: "eye", t: "AI Assurance", d: "Value audit, accuracy testing, cost review or CERT-In / DPDP evidence for your AI.", cta: "Ask about AI Assurance" },
-  { topic: "partnership", icon: "handshake", t: "CA & IT partners", d: "Protect your clients and earn a recurring share. Press inquiries welcome too.", cta: "Get in touch" },
+  { topic: "partnership", icon: "handshake", t: "Partners", d: "Audit firms and consultancies whose clients need AI security evidence. Press inquiries welcome too.", cta: "Get in touch" },
 ];
 const topics = [
-  ["demo", "Product walkthrough (Watch / Pay Verify)"],
-  ["pricing", "Pricing, plans & invoicing"],
+  ["pilot", "AI Attack Monitor — early access"],
+  ["demo", "Book a demo"],
   ["incident", "AI security concern / incident"],
-  ["automation", "AI Production Assurance services"],
-  ["partnership", "CA / IT partner programme"],
+  ["automation", "AI Assurance services (readiness scan, evaluation, cost)"],
+  ["pricing", "Quotes & invoicing"],
+  ["partnership", "Partnerships (audit firms, consultancies)"],
   ["press", "Press & analyst"],
   ["other", "Something else"],
 ];
 ---
 <Base full title="Contact Anvi Innovate — Book a Demo or Report a Security Concern"
-  description="Contact Anvi Innovate: book a walkthrough, report a payment-fraud or AI security concern, ask about AI Assurance, or reach partnerships and press. We reply within one business day.">
+  description="Contact Anvi Innovate: book a demo, report an AI security concern, request early access to the AI Attack Monitor, ask about AI Assurance, or reach partnerships and press. We reply within one business day.">
   <section class="page-hero on-dark">
     <div class="wrap">
       <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>Contact</span></nav>
@@ -108,13 +109,13 @@ const topics = [
           <ol class="next">
             <li>A named person reads your message — not a bot.</li>
             <li>We reply with questions or a time to talk.</li>
-            <li>For demos: a 15-minute walkthrough on your architecture.</li>
+            <li>For demos and early access: a 20-minute call on your AI architecture.</li>
           </ol>
         </div>
         <div class="card">
           <h3>Not sure where to start?</h3>
-          <p class="muted" style="margin:0 0 14px;">Run the free Exposure Check on your domain — it takes 15 seconds and shows what attackers can see.</p>
-          <a class="btn btn-ghost btn-sm" href="/check">Free Exposure Check <span class="arrow"></span></a>
+          <p class="muted" style="margin:0 0 14px;">Most teams start with a CERT-In AI audit readiness scan, then add the AI Attack Monitor.</p>
+          <a class="btn btn-ghost btn-sm" href="/ai-assurance#security">About the readiness scan <span class="arrow"></span></a>
         </div>
       </aside>
     </div>

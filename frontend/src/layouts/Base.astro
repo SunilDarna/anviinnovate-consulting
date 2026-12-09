@@ -1,10 +1,9 @@
 ---
-import AuthStatus from "../components/AuthStatus.jsx";
 import ParticleBackground from "../components/ParticleBackground.jsx";
 import { company, menus } from "../data/company.js";
 const {
-  title = "Anvi Innovate — Stop payment fraud and AI-powered scams before the money leaves",
-  description = "Anvi Innovate protects growing businesses from boss scams, bank-detail fraud and email impersonation — and helps companies get AI into production safely. Free Exposure Check.",
+  title = "Anvi Innovate — AI Attack Monitor and AI security assurance for India",
+  description = "Anvi Innovate helps companies run AI safely: CERT-In AI audit readiness scans today, and an AI Attack Monitor (early access) that watches chatbots, RAG and agents for attacks and data leaks.",
   bg = false,
   full = false,
   noindex = false,
@@ -292,12 +291,11 @@ const orgLd = {
 
     <div class="utility" role="region" aria-label="Quick links">
       <div class="wrap">
-        <span class="u-tag">Verify before you trust — payment & email security for growing businesses</span>
+        <span class="u-tag">Secure AI in production — CERT-In and DPDP ready</span>
         <div class="u-right">
-          <a class="alert" href="/contact?topic=incident#form"><span class="dot" aria-hidden="true"></span>Fraud or security concern?</a>
+          <a class="alert" href="/contact?topic=incident#form"><span class="dot" aria-hidden="true"></span>AI security concern?</a>
           <a class="u-hide" href="/trust">Trust Center</a>
           <a class="u-hide" href="/contact">Contact</a>
-          <span class="auth"><AuthStatus client:idle /></span>
         </div>
       </div>
     </div>
@@ -344,8 +342,8 @@ const orgLd = {
           </ul>
         </nav>
         <div class="actions">
-          <a class="btn btn-ghost btn-sm hide-md" href="/app/">Open app</a>
-          <a class="btn btn-primary btn-sm" href="/check">Free Exposure Check</a>
+          <a class="btn btn-ghost btn-sm hide-md" href="/contact?topic=demo#form">Book a demo</a>
+          <a class="btn btn-primary btn-sm" href="/contact?topic=pilot#form">Request early access</a>
         </div>
         <button id="navToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileNav">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
@@ -359,8 +357,8 @@ const orgLd = {
           </details>
         ))}
         <div class="m-cta">
-          <a class="btn btn-primary" href="/check">Free Exposure Check</a>
-          <a class="btn btn-ghost" href="/app/">Open app</a>
+          <a class="btn btn-primary" href="/contact?topic=pilot#form">Request early access</a>
+          <a class="btn btn-ghost" href="/contact?topic=demo#form">Book a demo</a>
         </div>
       </nav>
     </header>
@@ -375,20 +373,20 @@ const orgLd = {
     </main>
 
     <div class="side-tabs" aria-label="Get help">
-      <a class="t-sec" href="/contact?topic=incident#form">Fraud or security concern?</a>
+      <a class="t-sec" href="/contact?topic=incident#form">AI security concern?</a>
       <a class="t-con" href="/contact">Contact us</a>
     </div>
     <nav class="m-bar" aria-label="Quick actions">
       <a class="mb-sec" href="/contact?topic=incident#form">Security help</a>
       <a href={`mailto:${company.email}`}>Email us</a>
-      <a class="mb-demo" href="/check">Free check</a>
+      <a class="mb-demo" href="/contact?topic=demo#form">Book a demo</a>
     </nav>
 
     <footer class="site">
       <div class="wrap top">
         <div class="brand">
           <a class="logo" href="/"><img src="/logo.svg" width="40" height="24" alt="" /> Anvi Innovate</a>
-          <p>Verify before you trust: we watch your exposure, verify every risky payment and keep a tamper-evident record — and we help companies get AI into production safely.</p>
+          <p>We help companies run AI safely in production: we test chatbots, RAG and agents for attacks, and we are building a monitor that watches them and keeps the evidence auditors ask for.</p>
           <p class="contact-line">
             <a href={`mailto:${company.email}`}>{company.email}</a>
             {company.phone && <><br /><a href={`tel:${company.phone.replace(/\s/g, "")}`}>{company.phone}</a></>}
@@ -396,13 +394,12 @@ const orgLd = {
           <p style="font-size:13px;">Replies within {company.replySla}. Security concerns: {company.incidentSla}.</p>
         </div>
         <div>
-          <h4>Products</h4>
+          <h4>AI Attack Monitor</h4>
           <ul>
-            <li><a href="/check">Free Exposure Check</a></li>
-            <li><a href="/business-shield#watch">Watch</a></li>
-            <li><a href="/business-shield#pay-verify">Pay Verify</a></li>
-            <li><a href="/pricing">Plans</a></li>
-            <li><a href="/quote">Get a quote</a></li>
+            <li><a href="/ai-attack-monitor">Overview</a></li>
+            <li><a href="/ai-attack-monitor#how">How it plugs in</a></li>
+            <li><a href="/ai-attack-monitor#evidence">Audit evidence</a></li>
+            <li><a href="/contact?topic=pilot#form">Request early access</a></li>
           </ul>
         </div>
         <div>
@@ -419,7 +416,6 @@ const orgLd = {
           <ul>
             <li><a href="https://security.anviinnovate.com/guides/">Guides</a></li>
             <li><a href="https://security.anviinnovate.com/media/">Videos &amp; decks</a></li>
-            <li><a href="/business-shield#partners">CA &amp; IT partners</a></li>
             <li><a href="/faq">FAQ</a></li>
           </ul>
         </div>

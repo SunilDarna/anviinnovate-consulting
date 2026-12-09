@@ -8,11 +8,12 @@ import { sendEmail } from "../lib/ses.mjs";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const TOPICS = {
-  demo: "Product walkthrough (Watch / Pay Verify)",
-  pricing: "Pricing, plans & invoicing",
+  pilot: "AI Attack Monitor — early access",
+  demo: "Demo request",
   incident: "AI security concern / incident",
-  automation: "AI Production Assurance services",
-  partnership: "CA / IT partner programme",
+  automation: "AI Assurance services (readiness scan, evaluation, cost)",
+  pricing: "Quotes & invoicing",
+  partnership: "Partnerships (audit firms, consultancies)",
   press: "Press & analyst",
   other: "Something else",
 };

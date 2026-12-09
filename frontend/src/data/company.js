@@ -14,35 +14,34 @@ export const company = {
 // Primary navigation (mega menus). Used by Base.astro for desktop + mobile.
 export const menus = [
   {
-    label: "Products",
+    label: "AI Attack Monitor",
     cols: [
-      { h: "Protect your business", items: [
-        { href: "/check", t: "Free Exposure Check", d: "See what attackers see — graded in 15 seconds" },
-        { href: "/business-shield#watch", t: "Watch", d: "Daily domain & email-spoofing monitoring" },
-        { href: "/business-shield#pay-verify", t: "Pay Verify", d: "Stop boss & bank-change scams before payment" },
-        { href: "/business-shield", t: "Business Shield", d: "Watch + Pay Verify in one plan" },
+      { h: "Early access", items: [
+        { href: "/ai-attack-monitor", t: "AI Attack Monitor", d: "Watches your chatbots, RAG and agents for attacks and data leaks" },
+        { href: "/ai-attack-monitor#how", t: "How it plugs in", d: "Log reader or SDK — runs in your own cloud" },
+        { href: "/ai-attack-monitor#evidence", t: "Audit evidence", d: "Logs and reports mapped to CERT-In and DPDP" },
+        { href: "/ai-attack-monitor#early-access", t: "Early access programme" },
       ]},
-      { h: "Buy", items: [
-        { href: "/quote", t: "Get a quote", d: "Instant estimate for your business" },
-        { href: "/pricing", t: "Plans & fix packs", d: "Watch, Pay Verify, Business Shield · 14-day trial" },
-        { href: "/app/", t: "Sign in to the app" },
+      { h: "Start here", items: [
+        { href: "/ai-assurance#security", t: "CERT-In AI audit readiness scan", d: "Find the holes first — available now" },
+        { href: "/contact?topic=demo#form", t: "Book a demo", d: "20 minutes on your AI architecture" },
       ]},
     ],
-    feature: { href: "/check", k: "Free", t: "Check your domain now", d: "Email spoofing, lookalike domains, exposed services." },
+    feature: { href: "/contact?topic=pilot#form", k: "Early access", t: "Request early access", d: "For companies with AI features live in production." },
   },
   {
     label: "AI Assurance",
     cols: [
-      { h: "Fixed-price services", items: [
+      { h: "Security & compliance", items: [
+        { href: "/ai-assurance#security", t: "CERT-In AI audit readiness scan", d: "Prompt injection, agents, MCP" },
+        { href: "/ai-assurance#compliance", t: "AI-BOM & pre-audit evidence", d: "CERT-In, DPDP, ISO 42001" },
+        { href: "/ai-assurance#retainer", t: "Managed AI Assurance", d: "Monthly re-tests and monitoring" },
+      ]},
+      { h: "Quality & value", items: [
         { href: "/ai-assurance#value-audit", t: "AI Value Audit", d: "Which AI projects to scale, fix or stop" },
         { href: "/ai-assurance#readiness", t: "Data & RAG readiness", d: "Sources, permissions, quality" },
         { href: "/ai-assurance#quality", t: "Quality & evaluation", d: "Tests that catch hallucinations before users do" },
         { href: "/ai-assurance#cost", t: "Cost & quality audit", d: "Lower LLM bills, measured" },
-      ]},
-      { h: "Security & compliance", items: [
-        { href: "/ai-assurance#security", t: "CERT-In AI audit readiness scan", d: "Prompt injection, agents, MCP" },
-        { href: "/ai-assurance#compliance", t: "AI-BOM & pre-audit evidence", d: "CERT-In, DPDP, ISO 42001" },
-        { href: "/ai-assurance#retainer", t: "Managed AI Assurance", d: "Monthly retainer" },
       ]},
     ],
     feature: { href: "https://security.anviinnovate.com/guides/cert-in-ai-audit-agentic-controls/", k: "Guide", t: "CERT-In AI audit checklist for agents & MCP", d: "What §9.7 asks for and the evidence auditors expect." },
@@ -67,7 +66,6 @@ export const menus = [
     cols: [
       { h: "Anvi Innovate", items: [
         { href: "/about", t: "About us" },
-        { href: "/business-shield#partners", t: "CA & IT partner programme" },
         { href: "/contact", t: "Contact" },
       ]},
     ],

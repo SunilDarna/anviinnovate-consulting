@@ -26,7 +26,8 @@ echo "==> Building with the live API base..."
 ( cd frontend && npm install --no-audit --no-fund >/dev/null && PUBLIC_API_BASE="$API" npm run build )
 
 # Prove the API base is actually in the bundle before anything reaches S3.
-if ! grep -rq "$API" frontend/dist/_astro/*.js 2>/dev/null; then
+# The contact form script may be inlined into the page HTML, so check both places.
+if ! grep -rq "$API" frontend/dist/_astro/*.js frontend/dist/contact/index.html 2>/dev/null; then
   echo "!! API base '$API' is not present in the built bundle — refusing to deploy." >&2
   exit 1
 fi

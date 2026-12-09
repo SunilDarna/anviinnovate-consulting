@@ -2,18 +2,23 @@
 import Base from "../layouts/Base.astro";
 
 const groups = [
-  { h: "Watch & Pay Verify", items: [
-    ["What is Pay Verify?", "A payment gate for finance teams. New payees, changed vendor bank details and urgent payment requests are held until an owner approves with a passkey on their phone. It also screens bank upload files before release and checks statements for payments to unverified payees."],
-    ["Does Anvi move or hold our money?", "No. Anvi never touches funds and never asks for banking passwords or OTPs. It works on your vendor list, payment files and statements, and holds payments inside your approval workflow."],
-    ["Why a passkey instead of an OTP or WhatsApp reply?", "Boss scams often hijack WhatsApp or email accounts. A passkey uses your phone's fingerprint or face unlock and is bound to the exact payment, so a hijacked chat or mailbox can't approve anything."],
-    ["Does it work with Tally and Zoho?", "Yes. Import your vendor list from a Tally ledger XML export or any CSV (including Zoho Books exports). Payment runs and statements are uploaded as CSV files from your bank."],
-    ["Where is our data stored?", "In AWS Mumbai (ap-south-1). Bank account numbers are encrypted with a dedicated key and compared using keyed fingerprints. We act as your data processor under the DPDP Act."],
-    ["What does Watch check?", "Email spoofing protection (SPF, DKIM, DMARC), lookalike domains, certificate and website security, and services exposed in public scan indexes. After you prove domain ownership with a DNS record, it also checks for exposed files like .env and .git."],
-    ["How much does it cost?", "It depends on how many vendors you pay, how many domains you run and which services you need. Answer a few questions at anviinnovate.com/quote for an instant estimate, and we confirm a formal quote within one business day. Business Shield includes a 14-day free trial, no card, cancel any month."],
+  { h: "AI Attack Monitor", items: [
+    ["What is the AI Attack Monitor?", "A self-hosted monitor for AI in production. It watches chatbots, RAG search, copilots and agents, detects attacks and data leaks, alerts your team and keeps tamper-evident records mapped to CERT-In's AI audit guidance and the DPDP Rules. It is in early access with a small group of design partners."],
+    ["Does it block attacks?", "Not in the first version. It watches and alerts, and never sits in your request path, so it cannot slow down or break your app. A gateway mode that can block is planned for later, once customers trust the detections."],
+    ["Does our AI traffic leave our cloud?", "No. The monitor runs as a container and a small database in your own AWS or Azure account. Prompts, answers and tool calls stay there; we don't need a copy."],
+    ["How does it connect to our AI?", "Either by reading logs you already keep (Langfuse, OpenTelemetry, CloudWatch or application logs), or through a small Python or Node SDK that sends a copy of each interaction in the background."],
+    ["What does it detect?", "Prompt injection and jailbreak attempts (including Hinglish and Indian languages), Aadhaar, PAN, UPI, card and phone numbers in answers (checked with real checksums), system-prompt and canary leaks, attacker links, risky agent tool calls without approval, and changed or poisoned MCP tools."],
+    ["How do we get early access?", "Request early access at anviinnovate.com/contact (choose 'AI Attack Monitor — early access'). A good fit is a company with at least one AI feature live or in staging, and a technical owner who can spend an hour a fortnight with us."],
+  ]},
+  { h: "CERT-In AI audit readiness scan", items: [
+    ["What is the readiness scan?", "A scoped security test of your AI systems: prompt injection, data leakage, agent and MCP misuse, and output handling. Every finding is reviewed by a person, comes with a fix, and is mapped to CERT-In's AI Security Auditing Guidelines, OWASP's LLM and Agentic Top 10, MITRE ATLAS and the DPDP Act."],
+    ["Is this a CERT-In audit?", "No. It prepares you for an audit by a CERT-In-empanelled organisation. We don't issue audit opinions or certificates, and CERT-In's AI auditing document is guidance."],
+    ["Do you test production?", "Only with your written authorisation, in an agreed testing window and within agreed rate limits. We prefer a staging environment that matches production, with sandboxed tools."],
+    ["How much does it cost?", "It depends on how many AI systems are in scope and whether they include RAG, agents or MCP tools. We agree the scope on a short call and send a written proposal within one business day."],
   ]},
   { h: "Working with us", items: [
-    ["Do you offer services for companies already using AI?", "Yes — AI Assurance: fixed-price value audits, data and RAG readiness, accuracy testing, cost reviews, AI security scans and CERT-In / DPDP evidence packs. See anviinnovate.com/ai-assurance."],
-    ["How do you handle client and project data?", "Data handling, confidentiality and access controls are covered in a mutual NDA offered before engagement. Email hello@anviinnovate.com for our data-handling summary."],
+    ["What other AI services do you offer?", "AI Assurance: AI-BOM and pre-audit evidence packs, value audits, data and RAG readiness, accuracy testing and cost reviews, plus a monthly managed service. See anviinnovate.com/ai-assurance."],
+    ["How do you handle client data?", "Confidentiality and data handling are written into every statement of work, and we offer a mutual NDA before any engagement. We ask for synthetic test data wherever possible and mask Indian identifiers in reports."],
     ["How do I reach you?", "Use the contact form at anviinnovate.com/contact or email hello@anviinnovate.com. We reply within one business day; security concerns the same business day."],
   ]},
 ];
@@ -27,7 +32,7 @@ const faqLd = {
   }))),
 };
 ---
-<Base title="FAQ — Watch, Pay Verify & AI services | Anvi Innovate" description="Answers about Pay Verify, Watch, AI Assurance, data protection and quotes at Anvi Innovate.">
+<Base title="FAQ — AI Attack Monitor, CERT-In AI readiness scan & AI Assurance | Anvi Innovate" description="Answers about the AI Attack Monitor, the CERT-In AI audit readiness scan, AI Assurance services, data handling and quotes at Anvi Innovate.">
   <Fragment slot="hero">
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>FAQ</span></nav>
     <h1>Frequently asked questions</h1>

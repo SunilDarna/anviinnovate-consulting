@@ -1,0 +1,161 @@
+---
+import Base from "../layouts/Base.astro";
+import CtaBand from "../components/CtaBand.astro";
+import Icon from "../components/Icon.astro";
+import MonitorDashboard from "../components/MonitorDashboard.astro";
+
+const detects = [
+  { icon: "mail", t: "Prompt injection & jailbreaks", d: "Direct and hidden (indirect) instructions in chat, documents and web pages — in English, Hinglish, Hindi, Telugu and Tamil." },
+  { icon: "lock", t: "Personal data leaks", d: "Aadhaar (Verhoeff checksum), PAN, UPI IDs, IFSC, Indian mobile numbers and card numbers (Luhn) appearing in answers." },
+  { icon: "key", t: "Secret and canary leaks", d: "Your system prompt, API keys or planted canary strings showing up where they never should." },
+  { icon: "zap", t: "Risky agent actions", d: "Payments, emails, deletions or shell commands requested by an agent without the approval your policy requires." },
+  { icon: "alert", t: "Attacker links", d: "Answers that carry links or images built to send data to an outside server." },
+  { icon: "plug", t: "Changed MCP tools", d: "Tool descriptions that change after approval, or that carry hidden instructions (tool poisoning)." },
+];
+const modes = [
+  { n: "Mode 1", t: "Log reader — no code change", d: "Reads the logs you already keep: Langfuse, OpenTelemetry traces, CloudWatch or your application logs." },
+  { n: "Mode 2", t: "SDK — a few lines", d: "A small Python or Node SDK sends a copy of each prompt, answer and tool call in the background. It adds no delay, and if the monitor is down your app is unaffected." },
+  { n: "Later", t: "Gateway", d: "An OpenAI-compatible gateway that can block, for teams that want enforcement once they trust the detections. Not in the first version." },
+];
+const evidence = [
+  ["Continuous monitoring and validation of AI systems", "CERT-In AI Security Auditing Guidelines §8.7"],
+  ["Tamper-resistant logs of agent tool calls and approvals", "CERT-In §9.7"],
+  ["Log retention for 180 days", "CERT-In §8.6"],
+  ["Flag for possible 6-hour incident reporting", "CERT-In §10.6 (and the CERT-In Directions of April 2022)"],
+  ["Logging and monitoring to detect unauthorised access to personal data", "DPDP Rules, Rule 6"],
+  ["Evidence for breach assessment and reporting", "DPDP Act s.8(6); DPDP Rules, Rule 7"],
+  ["Detections labelled with the risk they address", "OWASP Top 10 for LLM Applications 2025, OWASP Agentic Top 10, MITRE ATLAS"],
+];
+const stats = [
+  ["6", "detection families"],
+  ["5", "languages, incl. Hinglish"],
+  ["Async", "never in your request path"],
+  ["180 days", "hash-chained evidence"],
+];
+const gaps = [
+  { t: "WAF", d: "Sees HTTP requests, not meaning. An injected instruction is just ordinary text in a normal-looking request." },
+  { t: "DLP", d: "Watches files and email leaving the company — not what your own AI says back to a user." },
+  { t: "SIEM", d: "Only as good as what you feed it. Most AI apps send it no prompts, answers or tool calls at all." },
+];
+const integrations = ["Slack", "Microsoft Teams", "Email", "SIEM / syslog", "Webhook", "Langfuse", "OpenTelemetry", "CloudWatch"];
+const getList = [
+  "Early access to the monitor, deployed with our help in your cloud",
+  "Detectors tuned on your traffic, so alerts stay worth reading",
+  "A monthly evidence report for your auditor",
+  "A direct line to the people building it",
+];
+const askList = [
+  "At least one AI feature live or in staging: a chatbot, RAG search, copilot or agent",
+  "Logs from staging (or the SDK added there) for about six weeks",
+  "A technical owner who can give us an hour a fortnight",
+];
+---
+<Base full title="AI Attack Monitor — watch your chatbots, RAG and agents for attacks | Anvi Innovate"
+  description="A self-hosted monitor for AI in production: detects prompt injection, personal-data leaks and risky agent actions, alerts your team and keeps tamper-evident evidence mapped to CERT-In and DPDP. Early access for design partners.">
+  <section class="page-hero on-dark mon-hero">
+    <div class="wrap mon-grid">
+      <div>
+        <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>AI Attack Monitor</span></nav>
+        <span class="eyebrow">AI Attack Monitor · early access</span>
+        <h1>Runtime visibility and evidence for every AI interaction.</h1>
+        <p class="lede">A lightweight monitor that runs in your own cloud. It watches your chatbots, RAG search, copilots and agents, spots attacks and data leaks, alerts the right people, and keeps a tamper-evident record your auditor can check.</p>
+        <div class="actions"><a class="btn btn-glow" href="/contact?topic=pilot#form">Request early access</a><a class="btn btn-outline-light" href="/contact?topic=demo#form">Talk to a security engineer</a></div>
+      </div>
+      <MonitorDashboard />
+    </div>
+  </section>
+
+  <section class="stats-band">
+    <div class="wrap stats">{stats.map(([v, k]) => <div><strong>{v}</strong><span>{k}</span></div>)}</div>
+  </section>
+
+  <section class="band white">
+    <div class="wrap">
+      <div class="sec-head"><span class="eyebrow">Why existing tools miss it</span><h2>Your security stack wasn't built for AI.</h2></div>
+      <div class="grid g3">{gaps.map((g) => <div class="tile gap"><h3>{g.t}</h3><p>{g.d}</p></div>)}</div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="sec-head"><span class="eyebrow">What it detects</span><h2>Built for how Indian teams actually build AI.</h2>
+        <p class="lede">Most AI security tools are built for global enterprises on big agent platforms. Ours watches home-built chatbots, RAG and agents, and understands Indian data and languages.</p></div>
+      <div class="grid g3">{detects.map((s) => <div class="tile"><span class="ico"><Icon name={s.icon} /></span><h3>{s.t}</h3><p>{s.d}</p></div>)}</div>
+    </div>
+  </section>
+
+  <section class="band white" id="how">
+    <div class="wrap">
+      <div class="sec-head"><span class="eyebrow">How it plugs in</span><h2>Monitoring only. Never in your request path.</h2>
+        <p class="lede">The monitor ships as one container and a small database in your AWS or Azure account. Your prompts and answers stay there — we never need a copy.</p></div>
+      <div class="grid g3 modes">{modes.map((m) => <div class="mode"><span class="mode-n">{m.n}</span><h3>{m.t}</h3><p class="muted">{m.d}</p></div>)}</div>
+      <div class="integ"><span>Alerts and inputs</span>{integrations.map((i) => <b>{i}</b>)}</div>
+    </div>
+  </section>
+
+  <section class="band" id="evidence">
+    <div class="wrap">
+      <div class="sec-head"><span class="eyebrow">Audit evidence</span><h2>A dashboard isn't proof. Records are.</h2>
+        <p class="lede">CERT-In's AI Security Auditing Guidelines (November 2026) and the DPDP Rules ask for monitoring you can show. Each month the monitor produces an evidence report mapped to the references below.</p></div>
+      <table class="ev">
+        <thead><tr><th>What the auditor asks for</th><th>Reference</th></tr></thead>
+        <tbody>{evidence.map(([a, b]) => <tr><td>{a}</td><td>{b}</td></tr>)}</tbody>
+      </table>
+      <p class="muted note">CERT-In's AI auditing document is guidance; it states no effective date. The monitor supports your audit — it is not an audit, and we don't certify systems.</p>
+    </div>
+  </section>
+
+  <section class="band white" id="workflow">
+    <div class="wrap grid g3">
+      <div class="tile"><h3>1 · Scan</h3><p>Start with a <a href="/ai-assurance#security">CERT-In AI audit readiness scan</a>. We find the holes and help you fix them.</p></div>
+      <div class="tile"><h3>2 · Monitor</h3><p>The monitor watches for the same attacks in production, using the detectors from the scan.</p></div>
+      <div class="tile"><h3>3 · Re-test</h3><p>Monthly re-tests confirm fixes stay fixed, and the evidence report goes to your auditor.</p></div>
+    </div>
+  </section>
+
+  <section class="band dark" id="early-access">
+    <div class="wrap ea">
+      <div>
+        <span class="eyebrow">Early access programme</span>
+        <h2>Help shape the monitor.</h2>
+        <p>We're working with a small number of companies before general release. Version 1 watches and alerts; it does not block. We start with high-confidence detectors only and tune them on your traffic.</p>
+        <div class="actions"><a class="btn btn-glow" href="/contact?topic=pilot#form">Request early access</a><a class="btn btn-outline-light" href="/ai-assurance#security">Start with a readiness scan</a></div>
+      </div>
+      <div class="ea-cols">
+        <div><h3>What you get</h3><ul class="checks why-list">{getList.map((p) => <li>{p}</li>)}</ul></div>
+        <div><h3>What we ask</h3><ul class="checks why-list">{askList.map((p) => <li>{p}</li>)}</ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band tight"><div class="wrap"><CtaBand title="Want to see it on your own AI?" text="Book a 20-minute demo on your architecture, or start with a readiness scan and add the monitor afterwards." primary={{ href: "/contact?topic=demo#form", label: "Book a demo" }} secondary={{ href: "/contact?topic=pilot#form", label: "Request early access" }} /></div></section>
+
+  <style>
+    .modes { gap:24px; }
+    .mode { border-top:3px solid var(--accent); padding-top:18px; }
+    .mode-n { font-family:"Space Grotesk",sans-serif; font-weight:700; color:var(--accent); letter-spacing:.08em; text-transform:uppercase; font-size:13px; }
+    .ev { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--border); border-radius:12px; overflow:hidden; font-size:15px; }
+    .ev th, .ev td { text-align:left; padding:12px 16px; border-bottom:1px solid var(--border); vertical-align:top; }
+    .ev th { background:var(--surface); color:var(--ink); font-size:13px; letter-spacing:.05em; text-transform:uppercase; }
+    .ev td:last-child { color:var(--muted); width:42%; }
+    .ev tr:last-child td { border-bottom:0; }
+    .note { font-size:14px; margin-top:14px; }
+    .mon-grid { display:grid; grid-template-columns:.9fr 1.1fr; gap:44px; align-items:center; }
+    .stats-band { background:#fff; border-bottom:1px solid var(--border); }
+    .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; padding:26px 0; text-align:center; }
+    .stats strong { display:block; font-family:"Space Grotesk",sans-serif; font-size:1.9rem; color:var(--ink); }
+    .stats span { color:var(--muted); font-size:14.5px; }
+    .tile.gap { border-top:3px solid var(--danger); }
+    .integ { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:30px; }
+    .integ span { font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin-right:6px; }
+    .integ b { border:1px solid var(--border); border-radius:999px; padding:5px 13px; font-size:14px; font-weight:600; color:var(--ink); background:var(--surface); }
+    .ea { display:grid; grid-template-columns:.9fr 1.1fr; gap:48px; align-items:start; color:#CBD5E1; }
+    .ea h2, .ea h3 { color:#fff; }
+    .ea .actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:18px; }
+    .ea-cols { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+    .why-list li { color:#E2E8F0; }
+    #early-access, #how, #evidence { scroll-margin-top:90px; }
+    @media (max-width:980px){ .mon-grid { grid-template-columns:1fr; } }
+    @media (max-width:900px){ .ea, .ea-cols { grid-template-columns:1fr; gap:24px; } .ev td:last-child { width:auto; } .stats { grid-template-columns:repeat(2,1fr); } }
+  </style>
+</Base>

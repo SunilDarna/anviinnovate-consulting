@@ -3,23 +3,23 @@ import Base from "../layouts/Base.astro";
 import CtaBand from "../components/CtaBand.astro";
 const NEED = { security: "security_scan", compliance: "evidence_pack", "value-audit": "value_audit", quality: "evals", cost: "cost_audit", readiness: "data_readiness", retainer: "retainer" };
 const offers = [
-  { id: "security", t: "CERT-In AI audit readiness scan", p: "2–3 weeks · scoped to the AI systems in scope", d: "Prompt injection, data leakage, unsafe tool use and MCP risks tested with open methodology (garak, PyRIT, promptfoo, AgentDojo-style tasks, MCP scanners). Every finding comes with a fix, is reviewed and signed off by a person, and is mapped to CERT-In's AI security auditing guidelines, OWASP and MITRE ATLAS — so you know where you stand before the formal audit." },
+  { id: "security", t: "CERT-In AI audit readiness scan", p: "2–3 weeks · scoped to the AI systems in scope", d: "Prompt injection, data leakage, unsafe tool use and MCP risks tested with open methodology (garak, promptfoo, AgentDojo-style agent tasks, MCP scanners) plus manual multi-turn testing. Every finding comes with a fix, is reviewed and signed off by a person, and is mapped to CERT-In's AI security auditing guidelines, OWASP and MITRE ATLAS — so you know where you stand before the formal audit." },
   { id: "compliance", t: "AI-BOM & pre-audit evidence pack (CERT-In / DPDP / ISO 42001)", p: "3–4 weeks", d: "Your AI bill of materials (models, datasets, prompts, tools), risk tiering, controls and evidence, mapped to CERT-In's AI audit domains, the DPDP Rules, RBI's FREE-AI framework and ISO/IEC 42001. Higher-risk AI systems are audited by CERT-In-empanelled auditors: we get you ready and work alongside your auditor — we don't sign the audit." },
   { id: "value-audit", t: "AI Value Audit", p: "2 weeks", d: "Inventory of every AI project and tool, ROI scoring, and a clear scale / fix / stop list. Includes shadow-AI discovery from your existing DNS, proxy and SaaS logs." },
   { id: "quality", t: "Accuracy & evaluation harness", p: "Set-up, then monthly runs", d: "Evaluation suites (promptfoo, DeepEval, Ragas, Langfuse) on your real use cases, wired into CI so regressions and hallucinations are caught before release." },
   { id: "cost", t: "AI cost audit", p: "Paid partly from the savings we measure", d: "Model routing, prompt caching, batch processing and prompt-trimming plan with before/after measurement. Most of the fee is linked to savings we actually measure." },
   { id: "readiness", t: "Data & RAG readiness review", p: "2–3 weeks", d: "Sources, permissions, quality and chunking for retrieval systems — including tests for permission leakage between users and teams." },
-  { id: "retainer", t: "Managed AI Assurance", p: "Monthly", d: "Monthly evaluation runs, cost review, red-team refresh, AI-BOM and evidence upkeep, and a named point of contact." },
+  { id: "retainer", t: "Managed AI Assurance", p: "Monthly", d: "Monthly re-tests and evaluation runs, cost review, AI-BOM and evidence upkeep, and a named point of contact. Design partners can add the AI Attack Monitor (early access) for continuous monitoring between re-tests." },
 ];
 ---
-<Base full title="AI Assurance — CERT-In AI audit readiness & fixed-price AI services | Anvi Innovate"
-  description="Fixed-price CERT-In AI audit readiness scans, AI-BOM and DPDP / ISO 42001 evidence, accuracy testing, AI cost audits and value audits for Indian companies using AI. Fixed scope, quoted up front.">
+<Base full title="AI Assurance — CERT-In AI audit readiness scans and AI security services | Anvi Innovate"
+  description="CERT-In AI audit readiness scans, AI-BOM and DPDP / ISO 42001 evidence, accuracy testing, AI cost audits and value audits for Indian companies using AI. Fixed scope, quoted up front.">
   <section class="page-hero on-dark">
     <div class="wrap">
       <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>AI Assurance</span></nav>
       <span class="eyebrow">AI Production Assurance</span>
       <h1>Get your AI ready for CERT-In's security audit — and prove it works.</h1>
-      <p class="lede">CERT-In published AI security auditing guidelines in November 2026, and most Indian AI projects still stall before they scale. Security gaps, unclear value, data that isn't ready, unpredictable quality and rising cost are the usual reasons. Each service below has a fixed scope and price, runs on open-source tools inside your own cloud, and leaves you with the result.</p>
+      <p class="lede">CERT-In published AI security auditing guidelines in November 2026, and most Indian AI projects still stall before they scale. Security gaps, unclear value, data that isn't ready, unpredictable quality and rising cost are the usual reasons. Each service below has a fixed, written scope, runs on open-source tools inside your own cloud, and leaves you with the result.</p>
       <div class="actions"><a class="btn btn-glow" href="/quote?for=ai">Get a quote</a><a class="btn btn-outline-light" href="/contact?topic=automation#form">Book a scoping call</a><a class="btn btn-outline-light" href="https://security.anviinnovate.com">Free guides & labs</a></div>
     </div>
   </section>
