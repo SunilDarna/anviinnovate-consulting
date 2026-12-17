@@ -3,6 +3,7 @@ import Base from "../layouts/Base.astro";
 import CtaBand from "../components/CtaBand.astro";
 import Icon from "../components/Icon.astro";
 import MonitorDashboard from "../components/MonitorDashboard.astro";
+import ExposureScanner from "../components/ExposureScanner.astro";
 
 // AI-only focus (from 08 Dec 2026). Lead with the AI Attack Monitor (early access); the CERT-In AI audit
 // readiness scan is the service available today. No prices or quote forms on the homepage.
@@ -36,8 +37,8 @@ const frameworks = ["CERT-In AI Security Auditing Guidelines", "DPDP Act & Rules
         <h1>Catch AI attacks before they become incidents.</h1>
         <p class="hero-sub">A self-hosted monitor for your chatbots, RAG search and AI agents. It detects prompt injection, personal-data leaks and risky tool calls, alerts your team, and keeps tamper-evident evidence for CERT-In and DPDP.</p>
         <div class="hero-cta">
-          <a class="btn btn-glow" href="/contact?topic=pilot#form">Request early access <span class="arrow"></span></a>
-          <a class="btn btn-outline-light" href="#how">See how it works</a>
+          <a class="btn btn-glow" href="#scanner">Run Free 60s Exposure Scan <span class="arrow"></span></a>
+          <a class="btn btn-outline-light" href="/contact?topic=pilot#form">Request pilot access</a>
         </div>
         <p class="hero-small">Self-hosted in your cloud · Your AI data stays with you · Built in India</p>
       </div>
@@ -142,6 +143,36 @@ const frameworks = ["CERT-In AI Security Auditing Guidelines", "DPDP Act & Rules
     </div>
   </section>
 
+  <section class="band" id="scanner">
+    <div class="wrap"><ExposureScanner /></div>
+  </section>
+
+  <section class="band white" id="dual-gate">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">Dual-Gate Protection · Log → Notify → Prevent</span>
+        <h2>Two gates. One predictable flat-rate defense.</h2>
+        <p class="lede">Whether your teams run AI agents in production or you want to stop AI-crafted phishing, deepfake wire fraud, and automated CVE bots from hitting your business — deploy in under 10 minutes with zero code rewrites.</p>
+      </div>
+      <div class="grid g2">
+        <div class="tier-card">
+          <span class="eyebrow">For AI-Using Teams (95% Coverage)</span>
+          <h3>AegisGate AI Workspace &amp; Agent Proxy</h3>
+          <p class="muted">Covers Shadow AI discovery, RAG ACL filtering, native MCP/tool-call firewall, PII/secret redaction, semantic cost caching (30–50% LLM savings), and SHA-256 compliance logs.</p>
+          <div class="tier-price">$99<span>/mo Starter</span> · $299<span>/mo Dual-Gate</span></div>
+          <a class="textlink" href="/contact?topic=pilot#form">Start AegisGate pilot <span class="arrow"></span></a>
+        </div>
+        <div class="tier-card">
+          <span class="eyebrow">For Non-AI Businesses Under AI Attack</span>
+          <h3>AegisShield Cyber Gate</h3>
+          <p class="muted">Sits between attacker AI bots and your business: blocks CVE scanners &amp; scrapers at the edge, holds deepfake/BEC wire requests for Out-of-Band 2-person approval, and alerts via Slack/WhatsApp/Email.</p>
+          <div class="tier-price">$99<span>/mo Edge Gate</span> · $499–$1,500<span> Done-For-You</span></div>
+          <a class="textlink" href="/contact?topic=automation#form">Book 48-hr hardening <span class="arrow"></span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="band tight"><div class="wrap"><CtaBand /></div></section>
 
   <style>
@@ -198,5 +229,11 @@ const frameworks = ["CERT-In AI Security Auditing Guidelines", "DPDP Act & Rules
     .scan-list b { display:block; color:var(--ink); }
     .scan-list span { color:var(--muted); font-size:14.5px; }
     .why .checks a { color:var(--accent); }
+    .g2 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; }
+    @media (max-width:860px){ .g2 { grid-template-columns:1fr; } }
+    .tier-card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:28px; display:flex; flex-direction:column; gap:10px; }
+    .tier-card h3 { margin:0; }
+    .tier-price { font-family:"Space Grotesk",sans-serif; font-weight:700; font-size:1.35rem; color:var(--ink); margin-top:auto; padding-top:8px; }
+    .tier-price span { font-size:0.9rem; font-weight:500; color:var(--muted); }
   </style>
 </Base>

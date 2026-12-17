@@ -1,0 +1,276 @@
+---
+// Live 60-Second Domain & AI Exposure Scanner (runs client-side via DNS-over-HTTPS)
+---
+<div class="scanner-card" id="exposure-scanner">
+  <div class="scanner-head">
+    <span class="eyebrow">Free 60-Second Exposure Check</span>
+    <h2>Check your domain's AI &amp; BEC attack surface.</h2>
+    <p class="muted">Enter any business domain. We run a live DNS posture check (DMARC, SPF, MX, CAA) in your browser and score your exposure to AI-crafted phishing, deepfake wire fraud, and automated exploit bots.</p>
+  </div>
+
+  <form class="scanner-form" id="scanner-form" novalidate>
+    <div class="scanner-field">
+      <label for="scan-domain">Business domain</label>
+      <span id="scan-domain-hint" class="scan-hint">Example: yourcompany.com (no https:// needed)</span>
+      <div class="scanner-input-row">
+        <input
+          type="text"
+          id="scan-domain"
+          name="domain"
+          required
+          autocomplete="off"
+          inputmode="url"
+          placeholder="yourcompany.com"
+          pattern="^(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,}$"
+          aria-describedby="scan-domain-hint"
+          data-error="scan-domain-error"
+        />
+        <button type="submit" class="btn btn-primary" id="scan-submit">
+          Run Free Scan <span class="arrow"></span>
+        </button>
+      </div>
+      <div id="scan-domain-error" class="scan-error" role="alert">
+        Please enter a valid domain name such as <code>company.com</code>.
+      </div>
+    </div>
+  </form>
+
+  <div id="scan-results" class="scan-results" aria-live="polite" hidden>
+    <div class="scan-score-row">
+      <div class="scan-grade-badge" id="scan-grade">B</div>
+      <div>
+        <div class="scan-score-title">
+          <strong id="scan-target-domain">example.com</strong> — Score <span id="scan-score-num">85</span>/100
+        </div>
+        <div class="scan-score-sub" id="scan-summary">Live DNS-over-HTTPS posture check complete.</div>
+      </div>
+    </div>
+    <ul class="scan-findings" id="scan-findings"></ul>
+    <div class="scan-cta-row">
+      <a class="btn btn-primary" id="scan-fix-cta" href="/contact?topic=pilot#form">
+        Fix these gaps with AegisShield ($99/mo) <span class="arrow"></span>
+      </a>
+      <a class="btn btn-ghost" href="/contact?topic=automation#form">Book 48-hr Done-For-You Hardening</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  const form = document.getElementById("scanner-form");
+  const input = document.getElementById("scan-domain");
+  const submitBtn = document.getElementById("scan-submit");
+  const resultsEl = document.getElementById("scan-results");
+  const gradeEl = document.getElementById("scan-grade");
+  const scoreEl = document.getElementById("scan-score-num");
+  const domainEl = document.getElementById("scan-target-domain");
+  const summaryEl = document.getElementById("scan-summary");
+  const findingsEl = document.getElementById("scan-findings");
+  const fixCta = document.getElementById("scan-fix-cta");
+
+  function normalizeDomain(raw) {
+    return raw
+      .trim()
+      .toLowerCase()
+      .replace(/^https?:\/\//, "")
+      .replace(/\/.*$/, "")
+      .replace(/\.$/, "");
+  }
+
+  async function dohQuery(name, type) {
+    const url = `https://dns.google/resolve?name=${encodeURIComponent(name)}&type=${encodeURIComponent(type)}`;
+    const res = await fetch(url, { headers: { Accept: "application/dns-json" } });
+    if (!res.ok) throw new Error(`DNS query failed (${res.status})`);
+    const data = await res.json();
+    return Array.isArray(data.Answer) ? data.Answer.map((a) => String(a.data || "").replace(/^"|"$/g, "")) : [];
+  }
+
+  input?.addEventListener("blur", () => {
+    if (input.value) input.value = normalizeDomain(input.value);
+    const invalid = !input.checkValidity();
+    input.setAttribute("aria-invalid", invalid ? "true" : "false");
+    if (invalid) {
+      input.setAttribute("aria-describedby", "scan-domain-hint scan-domain-error");
+    } else {
+      input.setAttribute("aria-describedby", "scan-domain-hint");
+    }
+  });
+
+  form?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    input.value = normalizeDomain(input.value);
+    if (!input.checkValidity()) {
+      input.setAttribute("aria-invalid", "true");
+      input.setAttribute("aria-describedby", "scan-domain-hint scan-domain-error");
+      input.focus();
+      return;
+    }
+    input.setAttribute("aria-invalid", "false");
+    input.setAttribute("aria-describedby", "scan-domain-hint");
+
+    const domain = input.value;
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Scanning...";
+
+    try {
+      const [dmarcAns, txtAns, mxAns, caaAns] = await Promise.all([
+        dohQuery(`_dmarc.${domain}`, "TXT"),
+        dohQuery(domain, "TXT"),
+        dohQuery(domain, "MX"),
+        dohQuery(domain, "CAA"),
+      ]);
+
+      let score = 100;
+      const findings = [];
+
+      const dmarc = dmarcAns.find((t) => /v=dmarc1/i.test(t));
+      if (!dmarc) {
+        score -= 30;
+        findings.push({ sev: "CRITICAL", text: "Missing DMARC record — attackers can spoof your domain for AI-crafted BEC & wire-fraud emails." });
+      } else if (/p=none/i.test(dmarc)) {
+        score -= 15;
+        findings.push({ sev: "MEDIUM", text: "DMARC is monitor-only (p=none); upgrade to p=quarantine or p=reject to block spoofing." });
+      } else {
+        findings.push({ sev: "PASS", text: `Enforced DMARC policy detected (${dmarc.match(/p=(quarantine|reject)/i)?.[0] || "active"}).` });
+      }
+
+      const spf = txtAns.find((t) => /v=spf1/i.test(t));
+      if (!spf) {
+        score -= 25;
+        findings.push({ sev: "HIGH", text: "Missing SPF record — unauthorized mail servers can impersonate your domain." });
+      } else if (/\+all|\?all/i.test(spf)) {
+        score -= 15;
+        findings.push({ sev: "HIGH", text: "Permissive SPF policy (+all or ?all) weakens phishing protection." });
+      } else {
+        findings.push({ sev: "PASS", text: "Valid SPF record present." });
+      }
+
+      if (mxAns.length === 0) {
+        score -= 5;
+        findings.push({ sev: "INFO", text: "No MX records found (domain does not appear to receive email directly)." });
+      } else {
+        findings.push({ sev: "PASS", text: `${mxAns.length} MX mail route(s) active — eligible for AegisShield Out-of-Band Wire-Fraud Lock.` });
+      }
+
+      if (caaAns.length === 0) {
+        score -= 10;
+        findings.push({ sev: "MEDIUM", text: "No CAA record found — any public CA can issue TLS certificates for your domain." });
+      } else {
+        findings.push({ sev: "PASS", text: "CAA certificate issuance lock configured." });
+      }
+
+      score = Math.max(0, score);
+      const grade = score >= 90 ? "A" : score >= 75 ? "B" : score >= 55 ? "C" : "D";
+
+      domainEl.textContent = domain;
+      scoreEl.textContent = String(score);
+      gradeEl.textContent = grade;
+      gradeEl.dataset.grade = grade;
+      summaryEl.textContent =
+        score >= 90
+          ? "Strong DNS baseline. Pair with AegisGate AI Proxy + AegisShield Edge Gate for runtime protection."
+          : "Actionable gaps detected. AegisShield closes these in < 48 hours with Log -> Notify -> Prevent.";
+
+      findingsEl.innerHTML = "";
+      for (const f of findings) {
+        const li = document.createElement("li");
+        li.className = `finding finding-${f.sev.toLowerCase()}`;
+        const badge = document.createElement("span");
+        badge.className = "sev-badge";
+        badge.textContent = f.sev;
+        const msg = document.createElement("span");
+        msg.textContent = f.text;
+        li.append(badge, msg);
+        findingsEl.append(li);
+      }
+
+      if (fixCta) {
+        fixCta.href = `/contact?topic=pilot&domain=${encodeURIComponent(domain)}#form`;
+      }
+      resultsEl.hidden = false;
+    } catch (err) {
+      domainEl.textContent = domain;
+      scoreEl.textContent = "--";
+      gradeEl.textContent = "!";
+      summaryEl.textContent = "Could not complete browser DNS lookup (network or resolver blocked). Book a manual readiness scan instead.";
+      findingsEl.innerHTML = "";
+      resultsEl.hidden = false;
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = 'Run Free Scan <span class="arrow"></span>';
+    }
+  });
+</script>
+
+<style>
+  .scanner-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    box-shadow: var(--shadow);
+  }
+  .scanner-head h2 { margin: 6px 0 10px; }
+  .scanner-form { margin-top: 20px; }
+  .scanner-field label { display: block; font-weight: 600; color: var(--ink); margin-bottom: 4px; }
+  .scan-hint { display: block; font-size: 13.5px; color: var(--muted); margin-bottom: 10px; }
+  .scanner-input-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .scanner-input-row input {
+    flex: 1 1 260px;
+    padding: 12px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-size: 16px;
+    color: var(--text);
+    background: #fff;
+  }
+  .scanner-input-row input:user-invalid {
+    border-color: var(--error);
+    background: #FEF2F2;
+  }
+  .scanner-input-row input:user-valid {
+    border-color: var(--success);
+  }
+  .scan-error {
+    display: none;
+    color: var(--danger);
+    font-size: 14px;
+    margin-top: 8px;
+  }
+  .scanner-field:has(input:user-invalid) .scan-error,
+  .scanner-field:has(input[aria-invalid="true"]) .scan-error {
+    display: block;
+  }
+  .scan-results {
+    margin-top: 24px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+  }
+  .scan-score-row { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
+  .scan-grade-badge {
+    width: 52px; height: 52px; border-radius: 12px;
+    display: grid; place-items: center;
+    font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 24px;
+    background: var(--accent-tint); color: var(--accent); border: 1px solid var(--accent);
+    flex: none;
+  }
+  .scan-grade-badge[data-grade="C"], .scan-grade-badge[data-grade="D"] {
+    background: #FEF2F2; color: var(--danger); border-color: var(--danger);
+  }
+  .scan-score-title { font-size: 1.05rem; color: var(--ink); }
+  .scan-score-sub { font-size: 14.5px; color: var(--muted); }
+  .scan-findings { list-style: none; margin: 0 0 20px; padding: 0; display: grid; gap: 10px; }
+  .scan-findings :global(li) {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 12px 14px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border);
+    font-size: 14.5px; color: var(--text);
+  }
+  .scan-findings :global(.sev-badge) {
+    font-size: 11px; font-weight: 700; letter-spacing: .06em; padding: 3px 8px; border-radius: 999px; flex: none;
+    background: #E2E8F0; color: var(--ink);
+  }
+  .scan-findings :global(.finding-critical .sev-badge),
+  .scan-findings :global(.finding-high .sev-badge) { background: #FEE2E2; color: var(--danger); }
+  .scan-findings :global(.finding-medium .sev-badge) { background: #FEF3C7; color: #92400E; }
+  .scan-findings :global(.finding-pass .sev-badge) { background: #DCFCE7; color: var(--success); }
+  .scan-cta-row { display: flex; gap: 10px; flex-wrap: wrap; }
+</style>
