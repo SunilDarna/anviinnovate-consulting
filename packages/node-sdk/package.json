@@ -1,0 +1,12 @@
+{
+  "name": "@anvi/aegisgate",
+  "version": "1.0.0",
+  "description": "Official Node.js SDK for Anvi Innovate AegisGate AI Control Plane & AegisShield.",
+  "type": "module",
+  "main": "./index.mjs",
+  "exports": {
+    ".": "./index.mjs"
+  },
+  "license": "MIT",
+  "homepage": "https://anviinnovate.com"
+}
