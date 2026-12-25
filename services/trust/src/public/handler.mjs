@@ -83,10 +83,13 @@ const routes = router([
     if ((await incr("RATE#order", `${ipKey}#${Math.floor(Date.now() / 3600000)}`, 3700)) > 10) throw forbidden("Too many attempts.");
     const cfg = await config();
     if (!cfg) throw unavailable("billing_not_configured", "Online payment isn't switched on yet — email hello@anviinnovate.com and we'll invoice you.");
+    const currency = String(b.currency || "INR").toUpperCase() === "USD" ? "USD" : "INR";
+    const amount = currency === "USD" ? pack.usd : pack.inr;
+    const amountMinor = amount * 100;
     const receipt = `fp_${randomId(8)}`;
-    const order = await createOrder(cfg, { amountPaise: pack.inr * 100, receipt, notes: { kind: "fixpack", pack: b.pack, email, domain } });
-    await put({ PK: `PURCHASE#${order.id}`, SK: "META", orderId: order.id, pack: b.pack, email, domain, amountInr: pack.inr, status: "created", createdAt: nowIso(), GSI1PK: "PURCHASES", GSI1SK: nowIso() });
-    return { orderId: order.id, keyId: cfg.keyId, amountPaise: pack.inr * 100, name: pack.name, email };
+    const order = await createOrder(cfg, { amountMinor, currency, receipt, notes: { kind: "fixpack", pack: b.pack, currency, email, domain } });
+    await put({ PK: `PURCHASE#${order.id}`, SK: "META", orderId: order.id, pack: b.pack, currency, amount, amountInr: pack.inr, email, domain, status: "created", createdAt: nowIso(), GSI1PK: "PURCHASES", GSI1SK: nowIso() });
+    return { orderId: order.id, keyId: cfg.keyId, currency, amount, amountMinor, amountPaise: amountMinor, name: pack.name, email };
   }],
 
   ["POST", "/billing/fixpack/confirm", async ({ body }) => {
@@ -131,7 +134,8 @@ const routes = router([
       const p = await get(`PURCHASE#${orderId}`, "META");
       if (p && p.status !== "fulfilment") {
         await update(`PURCHASE#${orderId}`, "META", { status: "fulfilment", paidAt: nowIso(), paymentId: pay?.id });
-        await sendEmail({ to: env.notifyEmail(), subject: `PAID fix pack: ${p.pack} for ${p.domain} (₹${p.amountInr})`, text: `Customer: ${p.email}\nDomain: ${p.domain}\nPack: ${p.pack}\nOrder: ${orderId}\nPayment: ${pay?.id}\n\nStart within 1 business day.` });
+        const priceLabel = p.currency === "USD" ? `$${p.amount ?? FIX_PACKS[p.pack]?.usd}` : `₹${p.amount ?? p.amountInr}`;
+        await sendEmail({ to: env.notifyEmail(), subject: `PAID fix pack: ${p.pack} for ${p.domain} (${priceLabel})`, text: `Customer: ${p.email}\nDomain: ${p.domain}\nPack: ${p.pack}\nAmount: ${priceLabel}\nOrder: ${orderId}\nPayment: ${pay?.id}\n\nStart within 1 business day.` });
         await sendEmail({ to: p.email, subject: `Thanks — we've received your order for ${FIX_PACKS[p.pack]?.name}`, text: `We've received your payment for "${FIX_PACKS[p.pack]?.name}" for ${p.domain}.\n\nAn engineer will contact you within one business day to schedule the work. Reply to this email with any questions.\n\nOrder reference: ${orderId}\n— Anvi Innovate` });
       }
     }

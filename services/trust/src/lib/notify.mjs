@@ -1,9 +1,10 @@
 // Notifications: in-app (always), email via Zoho ZeptoMail (SES fallback), WhatsApp via Meta Cloud API (when configured).
 // Approvals are NEVER taken over WhatsApp — messages only carry a link to the passkey page.
+import { createHmac } from "node:crypto";
 import { SESClient, SendEmailCommand } from "@aws-sdk/client-ses";
 import { env, jsonParam } from "./config.mjs";
 import { zeptoSend, ZEPTO_PARAM } from "./zeptomail.mjs";
-import { put, nowIso, ttlIn, query } from "./db.mjs";
+import { get, put, nowIso, ttlIn, query } from "./db.mjs";
 import { randomId } from "./crypto.mjs";
 
 const ses = new SESClient({ region: env.sesRegion() });
@@ -67,14 +68,29 @@ export async function sendWhatsApp(toE164, { title, link }) {
   }
 }
 
+export async function sendWebhook(url, payload, { secret } = {}) {
+  if (!url) return { sent: false, reason: "not_configured" };
+  const raw = JSON.stringify(payload);
+  const headers = { "content-type": "application/json" };
+  if (secret) headers["x-anvi-signature"] = `sha256=${createHmac("sha256", secret).update(raw).digest("hex")}`;
+  try {
+    const res = await fetch(url, { method: "POST", headers, body: raw, signal: AbortSignal.timeout(5000) });
+    return res.ok ? { sent: true } : { sent: false, reason: `http_${res.status}` };
+  } catch (e) {
+    return { sent: false, reason: e?.name || "error" };
+  }
+}
+
 /**
  * Notify org members with the given roles. Records an in-app notification per org, then
- * fans out to email and WhatsApp according to each member's profile.
+ * fans out to email, WhatsApp, Slack, Microsoft Teams, and signed SIEM webhooks.
  */
 export async function notifyOrg(orgId, { roles = ["owner", "admin"], severity = "info", title, body, link, kind }) {
   const id = randomId(8);
-  await put({ PK: `ORG#${orgId}`, SK: `NOTE#${nowIso()}#${id}`, id, severity, title, body, link, kind, at: nowIso(), ttl: ttlIn(180 * 86400) });
+  const at = nowIso();
+  await put({ PK: `ORG#${orgId}`, SK: `NOTE#${at}#${id}`, id, severity, title, body, link, kind, at, ttl: ttlIn(180 * 86400) });
   const members = (await query(`ORG#${orgId}`, { prefix: "MEMBER#" })).filter((m) => roles.includes(m.role));
+  const org = await get(`ORG#${orgId}`, "META").catch(() => null);
   const url = link?.startsWith("http") ? link : `${env.siteUrl()}${link || "/app/"}`;
   const results = [];
   for (const m of members) {
@@ -89,5 +105,9 @@ export async function notifyOrg(orgId, { roles = ["owner", "admin"], severity = 
     }
     if (prefs.whatsapp !== false && profile.whatsapp) results.push(await sendWhatsApp(profile.whatsapp, { title, link: url }));
   }
+  const wh = org?.settings?.webhooks || {};
+  if (wh.slackUrl) results.push(await sendWebhook(wh.slackUrl, { text: `*[${severity.toUpperCase()}] ${title}*\n${body}\n<${url}|Open Anvi Trust>` }));
+  if (wh.teamsUrl) results.push(await sendWebhook(wh.teamsUrl, { "@type": "MessageCard", summary: title, themeColor: severity === "critical" ? "B91C1C" : "0F766E", title: `[${severity.toUpperCase()}] ${title}`, text: `${body}\n\n[Open Anvi Trust](${url})` }));
+  if (wh.siemUrl) results.push(await sendWebhook(wh.siemUrl, { id, orgId, severity, kind, title, body, url, at }, { secret: wh.siemSecret }));
   return { id, results };
 }

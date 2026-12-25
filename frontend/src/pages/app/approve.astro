@@ -1,0 +1,8 @@
+---
+import Base from "../../layouts/Base.astro";
+import ApprovePage from "../../components/trust/ApprovePage.jsx";
+import "../../styles/trust-app.css";
+---
+<Base noindex title="Review & approve — Anvi" description="Approve or reject a payment-safety request with your passkey.">
+  <ApprovePage client:only="react" />
+</Base>

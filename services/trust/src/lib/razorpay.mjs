@@ -5,10 +5,15 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { env, jsonParam } from "./config.mjs";
 
 export const FIX_PACKS = {
-  dmarc: { name: "DMARC to reject in 30 days", inr: 9999, desc: "We move your domain from no/monitor DMARC to enforced p=reject without breaking legitimate email." },
-  cloudflare: { name: "Website shield setup (Cloudflare WAF & bots)", inr: 14999, desc: "We put your website behind Cloudflare with WAF, bot protection and security headers." },
-  workspace: { name: "Microsoft 365 / Google Workspace hardening", inr: 19999, desc: "MFA everywhere, mailbox forwarding-rule alerts, impersonation protection and admin hygiene." },
+  dmarc: { name: "DMARC to reject in 30 days", inr: 9999, usd: 499, desc: "We move your domain from no/monitor DMARC to enforced p=reject without breaking legitimate email." },
+  cloudflare: { name: "Website shield setup (Cloudflare WAF & bots)", inr: 14999, usd: 799, desc: "We put your website behind Cloudflare with WAF, bot protection and security headers." },
+  workspace: { name: "Microsoft 365 / Google Workspace hardening", inr: 19999, usd: 1499, desc: "MFA everywhere, mailbox forwarding-rule alerts, impersonation protection and admin hygiene." },
 };
+
+export function resolvePlanId(cfg, plan, currency = "INR") {
+  const cur = String(currency || "INR").toUpperCase();
+  return cfg?.plans?.[`${plan}_${cur}`] || (cur === "INR" ? cfg?.plans?.[plan] : null) || null;
+}
 
 export async function config() {
   const c = await jsonParam(`${env.prefix()}/razorpay`);
@@ -34,8 +39,8 @@ async function call(cfg, method, path, body) {
 export const createSubscription = (cfg, { planId, notes }) =>
   call(cfg, "POST", "/subscriptions", { plan_id: planId, total_count: 120, quantity: 1, customer_notify: 1, notes });
 export const cancelSubscription = (cfg, id) => call(cfg, "POST", `/subscriptions/${id}/cancel`, { cancel_at_cycle_end: 1 });
-export const createOrder = (cfg, { amountPaise, receipt, notes }) =>
-  call(cfg, "POST", "/orders", { amount: amountPaise, currency: "INR", receipt, notes });
+export const createOrder = (cfg, { amountMinor, amountPaise, currency = "INR", receipt, notes }) =>
+  call(cfg, "POST", "/orders", { amount: amountMinor ?? amountPaise, currency: String(currency || "INR").toUpperCase(), receipt, notes });
 
 const safeEq = (a, b) => {
   const x = Buffer.from(String(a)), y = Buffer.from(String(b));

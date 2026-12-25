@@ -1,0 +1,70 @@
+---
+import Base from "../layouts/Base.astro";
+import ExposureCheck from "../components/ExposureCheck.jsx";
+---
+<Base full title="Free Exposure Check — see your business the way attackers do | Anvi Innovate"
+  description="Free 60-second check of your domain: email spoofing protection (SPF, DKIM, DMARC), lookalike domains used in invoice scams, website security and public exposure. Graded A–F with fixes.">
+  <section class="page-hero on-dark">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>Exposure Check</span></nav>
+      <span class="eyebrow">Free · no sign-up · about 15 seconds</span>
+      <h1>See your business the way attackers do.</h1>
+      <p class="lede">Can someone send email as you? Are lookalike domains ready for an invoice scam? Is anything on your servers visible to attack bots? Enter your domain and get a graded report with plain-English fixes.</p>
+      <div style="margin-top:28px;"><ExposureCheck client:load /></div>
+    </div>
+  </section>
+
+  <section class="band white">
+    <div class="wrap">
+      <div class="sec-head"><span class="eyebrow">What we check</span><h2>Four ways attackers get in before they ever touch your systems.</h2></div>
+      <div class="grid g4">
+        <div class="tile"><h3>Email impersonation</h3><p>SPF, DKIM and DMARC decide whether a fake email "from you" reaches your customers and staff — the start of most boss and invoice scams.</p></div>
+        <div class="tile"><h3>Lookalike domains</h3><p>We test 100+ typo and TLD variations of your name and flag the ones registered and set up to send email.</p></div>
+        <div class="tile"><h3>Website & certificate</h3><p>HTTPS, certificate expiry, security headers and software versions that attack bots use to pick exploits.</p></div>
+        <div class="tile"><h3>Public exposure</h3><p>Open database or remote-desktop ports and known vulnerabilities already listed in public scan indexes.</p></div>
+      </div>
+      <p class="muted" style="margin-top:24px;font-size:14px;">Deep checks — exposed <code>.env</code>, <code>.git</code> and backup files — run only after you prove you own the domain inside the app. We never probe systems we don't have permission to check.</p>
+    </div>
+  </section>
+
+  <style is:global>
+    .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+    .xc-form { display:flex; gap:10px; max-width:640px; flex-wrap:wrap; }
+    .xc-form input { flex:1; min-width:220px; font-size:17px; padding:14px 16px; border-radius:10px; border:1px solid rgba(255,255,255,.3); }
+    .xc-note { font-size:13px; color:#94A3B8; margin:10px 0 0; }
+    .xc-progress { margin-top:18px; display:flex; gap:10px; align-items:center; color:#E2E8F0; }
+    .xc-spin { width:18px; height:18px; border-radius:50%; border:3px solid rgba(255,255,255,.25); border-top-color:var(--glow); animation:xcspin .8s linear infinite; }
+    @keyframes xcspin { to { transform:rotate(360deg); } }
+    .xc-error { margin-top:14px; background:#FEF2F2; color:#991B1B; padding:10px 14px; border-radius:8px; }
+    .xc-report { margin-top:32px; background:#fff; color:var(--text); border-radius:18px; padding:32px; box-shadow:var(--shadow-lg); }
+    .xc-head { display:flex; gap:20px; align-items:center; flex-wrap:wrap; }
+    .xc-head h2 { margin:0; color:var(--ink); }
+    .xc-head p { margin:4px 0 8px; color:var(--muted); }
+    .xc-grade { width:84px; height:84px; border-radius:20px; color:#fff; font:700 46px/84px "Space Grotesk",sans-serif; text-align:center; flex:none; }
+    .xc-counts { display:flex; gap:6px; flex-wrap:wrap; }
+    .xc-counts span, .xc-sev { font-size:12.5px; font-weight:700; padding:3px 10px; border-radius:999px; }
+    .xc-summary { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:24px 0; }
+    @media (max-width:760px){ .xc-summary { grid-template-columns:1fr 1fr; } .xc-report { padding:20px; } }
+    .xc-tile { border:1px solid var(--border); border-radius:12px; padding:14px; }
+    .xc-tile span { display:block; font-size:12px; color:var(--subtle); text-transform:uppercase; letter-spacing:.06em; }
+    .xc-tile strong { color:var(--ink); }
+    .xc-tile.bad { border-color:#FCA5A5; background:#FFF5F5; }
+    .xc-findings { list-style:none; padding:0; display:grid; gap:12px; }
+    .xc-findings li { border:1px solid var(--border); border-left:4px solid; border-radius:10px; padding:14px 16px; }
+    .xc-f-top { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+    .xc-findings p { margin:6px 0 0; color:var(--muted); font-size:14.5px; }
+    .xc-fix { color:var(--text) !important; }
+    .xc-look { margin:16px 0; } .xc-look summary { cursor:pointer; font-weight:600; }
+    .xc-next { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:28px 0; }
+    @media (max-width:760px){ .xc-next { grid-template-columns:1fr; } }
+    .xc-card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:20px; }
+    .xc-card h3 { margin:0 0 6px; } .xc-card p { color:var(--muted); font-size:14.5px; }
+    .xc-send { border-top:1px solid var(--border); padding-top:20px; }
+    .xc-row { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+    @media (max-width:760px){ .xc-row { grid-template-columns:1fr; } }
+    .xc-consent { display:flex; gap:8px; align-items:center; font-weight:400; font-size:14px; }
+    .xc-consent input { width:auto; }
+    .xc-sent { background:#F0FDF4; color:#166534; padding:14px; border-radius:10px; }
+    .xc-share { font-size:13px; color:var(--subtle); margin-top:16px; word-break:break-all; }
+  </style>
+</Base>

@@ -255,6 +255,40 @@ export const pvRoutes = [
     return { run: rest };
   }],
 
+  // ── Inbound Email BEC / Deepfake Wire-Fraud Hook ──
+  ["POST", "/orgs/:orgId/pv/email-hook", async ({ user, params, body }) => {
+    const { org, ent } = await authorize(user, params.orgId, "operate");
+    requirePv(ent);
+    const b = body();
+    const sender = clampStr(b.sender || b.from, 254).toLowerCase();
+    const subject = clampStr(b.subject, 200);
+    const text = clampStr(b.text || b.body, 8000);
+    const amount = Number(b.amount || 0);
+    if (!sender || !text) throw bad("invalid_payload", "sender and text are required.");
+
+    const signals = [];
+    if (/\b(urgent|immediately|wire|bank\s*(change|detail|account)|beneficiary|remit|updated\s+invoice)\b/i.test(`${subject} ${text}`)) signals.push("BEC_URGENCY_OR_BANK_CHANGE");
+    if (/\b(ceo|cfo|founder|director|managing)\b/i.test(`${subject} ${text}`) && /\b(confidential|today|asap|secret)\b/i.test(text)) signals.push("EXEC_IMPERSONATION_PRESSURE");
+    if (amount >= (org.settings?.approvalThreshold ?? 50000)) signals.push("HIGH_VALUE_THRESHOLD");
+
+    const id = randomId(9);
+    const status = signals.length > 0 ? "held_for_approval" : "logged";
+    await put({ PK: P(org.orgId), SK: `EMAILHOOK#${id}`, id, sender, subject, amount, signals, status, createdAt: nowIso(), createdBy: user.sub });
+    await appendAudit(org.orgId, { type: "pv.email_hook_inspected", actor: user, ref: `EMAILHOOK#${id}`, data: { sender, subject, amount, signals, status } });
+
+    let approvalId = null;
+    if (status === "held_for_approval") {
+      const a = await createApproval(org, {
+        type: "urgent_request", refId: id, createdBy: user, severity: signals.includes("EXEC_IMPERSONATION_PRESSURE") ? "critical" : "high",
+        title: `BEC / Wire hold: ${subject || sender} (${signals.join(", ")})`,
+        summary: `Inbound email from ${sender} triggered AegisShield BEC hold.\nSignals: ${signals.join(", ")}\nAmount: ${amount || "unspecified"}`,
+        details: { emailHookId: id, sender, subject, amount, signals },
+      });
+      approvalId = a.id;
+    }
+    return { id, status, signals, approvalId };
+  }],
+
   // ── Urgent / "boss" requests ──
   ["POST", "/orgs/:orgId/requests", async ({ user, params, body }) => {
     const { org, ent } = await authorize(user, params.orgId, "operate");

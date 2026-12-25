@@ -2,9 +2,9 @@
 import { bad, forbidden, unavailable } from "../lib/http.mjs";
 import { put, update, nowIso } from "../lib/db.mjs";
 import { authorize } from "../lib/orgs.mjs";
-import { PLANS, PAID_PLANS, entitlements } from "../lib/plans.mjs";
+import { PLANS, PAID_PLANS, entitlements, normalizeCurrency, planPrice } from "../lib/plans.mjs";
 import { appendAudit } from "../lib/audit.mjs";
-import { config, createSubscription, cancelSubscription, verifySubscriptionPayment } from "../lib/razorpay.mjs";
+import { config, createSubscription, cancelSubscription, verifySubscriptionPayment, resolvePlanId } from "../lib/razorpay.mjs";
 
 export const billingRoutes = [
   ["GET", "/orgs/:orgId/billing", async ({ user, params }) => {
@@ -15,22 +15,26 @@ export const billingRoutes = [
       plan: org.plan, planStatus: org.planStatus, subscriptionId: org.subscriptionId || null, currentPeriodEnd: org.currentPeriodEnd || null,
       trialEndsAt: org.trialEndsAt, entitlements: entitlements(org),
       // Prices are quoted per business, so plan prices are never sent to the browser.
-      plans: Object.fromEntries(PAID_PLANS.map((k) => { const { inr, ...plan } = PLANS[k]; return [k, { ...plan, available: !!cfg?.plans?.[k] }]; })),
+      plans: Object.fromEntries(PAID_PLANS.map((k) => { const { inr, usd, ...plan } = PLANS[k]; return [k, { ...plan, available: !!(cfg?.plans?.[k] || cfg?.plans?.[`${k}_INR`] || cfg?.plans?.[`${k}_USD`]), currencies: { INR: !!resolvePlanId(cfg, k, "INR"), USD: !!resolvePlanId(cfg, k, "USD") } }]; })),
     };
   }],
 
   ["POST", "/orgs/:orgId/billing/subscribe", async ({ user, params, body }) => {
     const { org } = await authorize(user, params.orgId, "manageOrg");
-    const { plan } = body();
+    const b = body();
+    const plan = b.plan;
+    const currency = normalizeCurrency(b.currency);
     if (!PAID_PLANS.includes(plan)) throw bad("invalid_plan", "Unknown plan.");
     const cfg = await config();
-    if (!cfg?.plans?.[plan]) throw unavailable("billing_not_configured", "Online payment isn't switched on yet. Email hello@anviinnovate.com and we'll invoice you.");
+    const planId = resolvePlanId(cfg, plan, currency);
+    if (!planId) throw unavailable("billing_not_configured", "Online payment isn't switched on yet. Email hello@anviinnovate.com and we'll invoice you.");
     if (org.subscriptionId && ["active", "authenticated", "pending"].includes(org.planStatus)) throw forbidden("You already have an active subscription. Cancel it before switching plans, or contact us to change it.");
-    const sub = await createSubscription(cfg, { planId: cfg.plans[plan], notes: { orgId: org.orgId, plan, by: user.email } });
-    await put({ PK: `BILLING#SUB#${sub.id}`, SK: "META", subscriptionId: sub.id, orgId: org.orgId, plan, createdAt: nowIso(), createdBy: user.sub });
-    await update(`ORG#${org.orgId}`, "META", { pendingPlan: plan, pendingSubscriptionId: sub.id });
-    await appendAudit(org.orgId, { type: "billing.subscription_created", actor: user, data: { plan, subscriptionId: sub.id } });
-    return { subscriptionId: sub.id, keyId: cfg.keyId, plan, name: PLANS[plan].name, amountInr: PLANS[plan].inr, email: user.email };
+    const sub = await createSubscription(cfg, { planId, notes: { orgId: org.orgId, plan, currency, by: user.email } });
+    await put({ PK: `BILLING#SUB#${sub.id}`, SK: "META", subscriptionId: sub.id, orgId: org.orgId, plan, currency, createdAt: nowIso(), createdBy: user.sub });
+    await update(`ORG#${org.orgId}`, "META", { pendingPlan: plan, pendingCurrency: currency, pendingSubscriptionId: sub.id });
+    await appendAudit(org.orgId, { type: "billing.subscription_created", actor: user, data: { plan, currency, subscriptionId: sub.id } });
+    const amount = planPrice(plan, currency);
+    return { subscriptionId: sub.id, keyId: cfg.keyId, plan, currency, name: PLANS[plan].name, amount, amountInr: PLANS[plan].inr, email: user.email };
   }],
 
   // Called by the browser after Razorpay Checkout succeeds. Webhooks remain the source of truth.

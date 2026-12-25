@@ -1,0 +1,8 @@
+---
+import Base from "../../layouts/Base.astro";
+import TrustApp from "../../components/trust/TrustApp.jsx";
+import "../../styles/trust-app.css";
+---
+<Base noindex title="Anvi app — Watch & Pay Verify" description="Your Anvi workspace: domain monitoring, vendor verification, payment-run screening and approvals.">
+  <TrustApp client:only="react" />
+</Base>

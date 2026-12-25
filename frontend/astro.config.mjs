@@ -9,14 +9,7 @@ export default defineConfig({
   integrations: [react()],
   // Common URL variants -> canonical routes (generated as redirect pages).
   redirects: {
-    "/register": "/contact",
-    "/login": "/contact",
-    "/app": "/",
-    "/app/approve": "/",
-    "/confirm": "/contact",
-    "/check": "/ai-attack-monitor",
-    "/business-shield": "/ai-attack-monitor",
-    "/pricing": "/quote",
+    "/register": "/login",
     "/monitor": "/ai-attack-monitor",
     "/hire": "/ai-assurance",
     "/candidates": "/ai-assurance",
