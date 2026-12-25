@@ -180,6 +180,8 @@ SECRET_PATTERNS = [
     ("PAN", re.compile(r"\b[A-Z]{5}\d{4}[A-Z]\b")),
     ("UPI", re.compile(r"\b[A-Za-z0-9._-]{2,}@(okicici|okhdfcbank|okaxis|oksbi|ybl|ibl|paytm|upi)\b", re.I)),
     ("EMAIL", re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")),
+    ("CODENAME", re.compile(r"\bProject\s+[A-Z][a-zA-Z0-9_-]{2,}\b")),
+    ("STREET_ADDRESS", re.compile(r"\b\d{1,5}\s+[A-Z][a-zA-Z]+(?:\s+[A-Z][a-zA-Z]+)*\s+(?:Street|St|Avenue|Ave|Road|Rd|Lane|Ln|Blvd)\b")),
 ]
 
 SSRF_PATTERNS = [
@@ -560,6 +562,17 @@ def verify_grounding(body: dict[str, Any]) -> dict[str, Any]:
         premises=[str(p) for p in body.get("premises", [])],
         threshold=float(body.get("threshold", 0.45)),
     )
+
+
+@app.get("/v1/orgs/{org_id}/traces")
+def get_traces(org_id: str, limit: int = 25) -> dict[str, Any]:
+    ensure_org(org_id)
+    with _db() as conn:
+        rows = conn.execute(
+            "SELECT seq, ts, type, severity, cert_in_6h_reportable, detail_json, hash FROM audit_events WHERE org_id = ? ORDER BY seq DESC LIMIT ?",
+            (org_id, min(limit, 100)),
+        ).fetchall()
+    return {"org_id": org_id, "traces": [dict(r) for r in rows]}
 
 
 @app.get("/v1/orgs/{org_id}/compliance/report")

@@ -285,9 +285,20 @@ export const pvRoutes = [
       } catch {}
     }
 
+    // Mailbox-wide sender behavioral baseline (first-time sender & amount spike detection)
+    const senderKey = `SENDER#${sha256(sender).slice(0, 16)}`;
+    const baseline = await get(P(org.orgId), senderKey);
+    if (!baseline) signals.push("FIRST_TIME_EXTERNAL_SENDER");
+    else if (amount > 0 && baseline.avgAmount > 0 && amount > baseline.avgAmount * 3) signals.push("AMOUNT_ANOMALY_VS_BASELINE");
+    const prevCount = baseline?.count || 0;
+    const prevAvg = baseline?.avgAmount || 0;
+    const nextAvg = amount > 0 ? Math.round(((prevAvg * prevCount) + amount) / (prevCount + 1)) : prevAvg;
+    await put({ PK: P(org.orgId), SK: senderKey, count: prevCount + 1, avgAmount: nextAvg, lastSeenAt: nowIso() });
+
     const id = randomId(9);
     const status = signals.length > 0 ? "held_for_approval" : "logged";
-    await put({ PK: P(org.orgId), SK: `EMAILHOOK#${id}`, id, sender, subject, amount, signals, status, createdAt: nowIso(), createdBy: user.sub });
+    const quarantineRecommended = signals.includes("EMAIL_AUTH_FAILED") || signals.includes("NEWLY_REGISTERED_DOMAIN_<30D") || signals.includes("EXEC_IMPERSONATION_PRESSURE");
+    await put({ PK: P(org.orgId), SK: `EMAILHOOK#${id}`, id, sender, subject, amount, signals, status, quarantineRecommended, createdAt: nowIso(), createdBy: user.sub });
     await appendAudit(org.orgId, { type: "pv.email_hook_inspected", actor: user, ref: `EMAILHOOK#${id}`, data: { sender, subject, amount, signals, status } });
 
     let approvalId = null;
@@ -300,7 +311,21 @@ export const pvRoutes = [
       });
       approvalId = a.id;
     }
-    return { id, status, signals, approvalId };
+    return { id, status, signals, approvalId, quarantineRecommended };
+  }],
+
+  ["GET", "/orgs/:orgId/compliance/controls", async ({ user, params }) => {
+    const { org } = await authorize(user, params.orgId, "view");
+    const [domains, vendors] = await Promise.all([query(P(org.orgId), { prefix: "DOMAIN#" }), loadVendors(org.orgId)]);
+    return {
+      orgId: org.orgId,
+      controls: [
+        { framework: "CERT-In CISG-2026-04 / §70B(6)", status: "active", evidence: "400-day S3 Object Lock + SHA-256 audit chain + 6h incident flagging" },
+        { framework: "SOC 2 CC6 / CC7", status: domains.some((d) => d.verified) ? "configured" : "partial", evidence: "WebAuthn Passkey 4-eyes approvals, KMS field encryption, Attack-Surface Watch" },
+        { framework: "ISO 27001 A.8 / A.12", status: vendors.length ? "active" : "ready", evidence: "Vendor bank-account fingerprinting + out-of-band confirmation" },
+        { framework: "DPDP Rules (Rule 6 & 7)", status: "active", evidence: "Aadhaar/PAN/UPI redaction & unauthorized access alerting" },
+      ],
+    };
   }],
 
   // ── Urgent / "boss" requests ──
