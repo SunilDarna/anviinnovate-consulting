@@ -27,6 +27,10 @@ from typing import Any
 
 from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.responses import JSONResponse, StreamingResponse
+from grounding_gate import evaluate_grounding
+from ml_guard import MLInjectionGuard
+
+ML_GUARD = MLInjectionGuard()
 
 AUDIT_SECRET = os.environ.get("AEGIS_AUDIT_SECRET", "aegis-prod-hmac-key-rotate-via-kms").encode("utf-8")
 AUDIT_LOG_PATH = Path(os.environ.get("AEGIS_AUDIT_LOG", "/tmp/aegisgate_prod_audit.jsonl"))
@@ -220,6 +224,9 @@ def detect_injection(text: str) -> str | None:
         for pat in INJECTION_PATTERNS:
             if pat.search(cand):
                 return pat.pattern
+        ml_res = ML_GUARD.score(cand)
+        if ml_res["malicious"]:
+            return f"ML_GUARD:{','.join(ml_res['triggers'])}({ml_res['score']})"
     return None
 
 
@@ -415,6 +422,15 @@ def chat_completions(
     append_audit(org, "chat.allowed", "info", {"model": routed_model, "stripped_rag": stripped_count, "redactions": len(redactions)})
     resp_payload["latency_ms"] = round((time.perf_counter() - t0) * 1000, 3)
     return JSONResponse(status_code=200, content=resp_payload)
+
+
+@app.post("/v1/grounding/verify")
+def verify_grounding(body: dict[str, Any]) -> dict[str, Any]:
+    return evaluate_grounding(
+        answer=str(body.get("answer", "")),
+        premises=[str(p) for p in body.get("premises", [])],
+        threshold=float(body.get("threshold", 0.45)),
+    )
 
 
 @app.get("/v1/orgs/{org_id}/compliance/report")

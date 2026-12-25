@@ -1,0 +1,26 @@
+services:
+  edge-proxy:
+    image: caddy:2-alpine
+    ports:
+      - "80:80"
+      - "443:443"
+      - "8080:8080"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_logs:/var/log/caddy
+    depends_on:
+      - crowdsec
+    restart: unless-stopped
+
+  crowdsec:
+    image: crowdsecurity/crowdsec:latest
+    environment:
+      COLLECTIONS: "crowdsecurity/caddy crowdsecurity/http-cve crowdsecurity/base-http-scenarios"
+    volumes:
+      - caddy_logs:/var/log/caddy:ro
+      - crowdsec_db:/var/lib/crowdsec/data
+    restart: unless-stopped
+
+volumes:
+  caddy_logs:
+  crowdsec_db:

@@ -1,0 +1,33 @@
+# AegisShield Edge Pro — Caddy + OWASP Coraza WAF + JA4 TLS/UA Mismatch + CrowdSec
+{
+  order coraza_waf first
+  order crowdsec after coraza_waf
+}
+
+:8080 {
+  # 1. OWASP Coraza WAF (CRS v4 SQLi, XSS, LFI, RCE, CVE virtual patching)
+  coraza_waf {
+    directives `
+      SecRuleEngine On
+      SecRequestBodyAccess On
+      SecRule REQUEST_URI "@rx (?i)(\\.env|\\.git|wp-login\\.php|xmlrpc\\.php|actuator/env)" "id:1001,phase:1,deny,status:403,msg:'AegisShield CVE/Secret Probe Blocked'"
+      SecRule REQUEST_HEADERS:User-Agent "@rx (?i)(sqlmap|nikto|nuclei|masscan|zgrab|wpscan|acunetix)" "id:1002,phase:1,deny,status:403,msg:'AegisShield Scanner Blocked'"
+      # JA4 TLS-vs-User-Agent Mismatch Rule (when JA4 header/var is exposed by TLS listener)
+      SecRule REQUEST_HEADERS:User-Agent "@contains Mozilla/5.0" "id:1003,phase:1,chain,deny,status:403,msg:'AegisShield JA4 Spoofed Browser Blocked'"
+        SecRule REQUEST_HEADERS:X-JA4-Client "@rx ^(python|go-http|curl|playwright-node)"
+    `
+  }
+
+  # 2. CrowdSec Behavioral & Collaborative Threat Intelligence Bouncer
+  crowdsec
+
+  # 3. Hardened Security Headers
+  header {
+    Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+    X-Content-Type-Options "nosniff"
+    X-Frame-Options "DENY"
+    Referrer-Policy "strict-origin-when-cross-origin"
+  }
+
+  reverse_proxy origin:3000
+}
