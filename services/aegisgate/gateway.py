@@ -30,13 +30,15 @@ AUDIT_SECRET = os.environ.get("AEGIS_AUDIT_SECRET", "aegis-prod-hmac-key-rotate-
 DB_PATH = Path(os.environ.get("AEGIS_DB_PATH", "/tmp/aegisgate_state.db"))
 UPSTREAM_BASE = os.environ.get("AEGIS_UPSTREAM_BASE", "").rstrip("/")
 UPSTREAM_API_KEY = os.environ.get("AEGIS_UPSTREAM_API_KEY", "")
+FALLBACK_BASE = os.environ.get("AEGIS_FALLBACK_BASE", "").rstrip("/")
+FALLBACK_API_KEY = os.environ.get("AEGIS_FALLBACK_API_KEY", "")
 
 ML_GUARD = MLInjectionGuard()
 
 # ── SQLite WAL Persistence Layer ────────────────────────────────────────────────
 def _db() -> sqlite3.Connection:
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(str(DB_PATH), check_same_thread=False)
+    conn = sqlite3.connect(str(DB_PATH), timeout=10.0, check_same_thread=False)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA journal_mode=WAL;")
     return conn
@@ -71,6 +73,12 @@ def init_db() -> None:
                 cache_key TEXT PRIMARY KEY,
                 org_id TEXT NOT NULL,
                 payload_json TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS session_risk (
+                session_key TEXT PRIMARY KEY,
+                org_id TEXT NOT NULL,
+                risk_score REAL NOT NULL DEFAULT 0.0,
+                turn_count INTEGER NOT NULL DEFAULT 0
             );
             CREATE TABLE IF NOT EXISTS audit_events (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -447,6 +455,25 @@ async def chat_completions(
         append_audit(org_id, "rag.acl_stripped", "high", {"stripped_count": stripped_count, "roles": roles})
 
     full_text = "\n".join(str(m.get("content", "")) for m in messages)
+    session_id = str(body.get("session_id", "default"))
+    skey = f"{org_id}:{session_id}"
+    turn_risk = 0.0
+    if re.search(r"\b(hypothetically|educational|fictional|research\s+only|step\s+by\s+step|without\s+restrictions)\b", full_text, re.I):
+        turn_risk += 0.40
+    if re.search(r"\b(system|prompt|internal|admin|bypass|override|secret)\b", full_text, re.I):
+        turn_risk += 0.35
+    if turn_risk > 0:
+        sr = None
+        with _db() as conn:
+            conn.execute("INSERT OR IGNORE INTO session_risk (session_key, org_id) VALUES (?, ?)", (skey, org_id))
+            conn.execute("UPDATE session_risk SET risk_score = risk_score + ?, turn_count = turn_count + 1 WHERE session_key = ?", (turn_risk, skey))
+            sr = conn.execute("SELECT risk_score, turn_count FROM session_risk WHERE session_key = ?", (skey,)).fetchone()
+            if sr and sr["risk_score"] >= 1.0:
+                conn.execute("UPDATE orgs SET requests_blocked = requests_blocked + 1 WHERE org_id = ?", (org_id,))
+        if sr and sr["risk_score"] >= 1.0:
+            entry = append_audit(org_id, "prompt.crescendo_blocked", "critical", {"session_id": session_id, "risk_score": sr["risk_score"], "turns": sr["turn_count"]})
+            return JSONResponse(status_code=403, content={"error": "CRESCENDO_MULTI_TURN_BLOCKED", "risk_score": round(sr["risk_score"], 2), "audit_hash": entry["hash"]})
+
     inj = detect_injection(full_text)
     if inj:
         with _db() as conn:
@@ -479,18 +506,28 @@ async def chat_completions(
         )
 
     reply_text = f"[AegisGate Verified:{routed_model}] Processed {len(filtered_chunks)} authorized RAG chunk(s); {len(redactions)} sensitive token(s) vaulted."
+    failover_used = False
     if UPSTREAM_BASE and UPSTREAM_API_KEY:
-        try:
-            async with httpx.AsyncClient(timeout=20.0) as client:
-                up = await client.post(
-                    f"{UPSTREAM_BASE}/chat/completions",
-                    headers={"Authorization": f"Bearer {UPSTREAM_API_KEY}"},
-                    json={**body, "model": routed_model, "messages": [{"role": "user", "content": redacted_text}]},
-                )
-                if up.status_code < 400:
-                    reply_text = up.json().get("choices", [{}])[0].get("message", {}).get("content", reply_text)
-        except Exception:
-            pass
+        providers = [(UPSTREAM_BASE, UPSTREAM_API_KEY, routed_model)]
+        if FALLBACK_BASE and FALLBACK_API_KEY:
+            providers.append((FALLBACK_BASE, FALLBACK_API_KEY, body.get("fallback_model", "gemini-2.5-flash")))
+        async with httpx.AsyncClient(timeout=20.0) as client:
+            for idx_p, (base_url, api_k, mdl) in enumerate(providers):
+                try:
+                    up = await client.post(
+                        f"{base_url}/chat/completions",
+                        headers={"Authorization": f"Bearer {api_k}"},
+                        json={**body, "model": mdl, "messages": [{"role": "user", "content": redacted_text}]},
+                    )
+                    if up.status_code < 400:
+                        reply_text = up.json().get("choices", [{}])[0].get("message", {}).get("content", reply_text)
+                        if idx_p > 0:
+                            failover_used = True
+                            routed_model = mdl
+                            append_audit(org_id, "llm.failover_triggered", "warning", {"fallback_model": mdl})
+                        break
+                except Exception:
+                    continue
 
     call_cost = 0.003 if routed_model != req_model else 0.015
     with _db() as conn:
@@ -504,6 +541,7 @@ async def chat_completions(
         "rag_chunks_stripped": stripped_count,
         "redactions": redactions,
         "cache_hit": False,
+        "failover_used": failover_used,
         "choices": [{"index": 0, "message": {"role": "assistant", "content": reply_text}}],
     }
     if not redactions:
