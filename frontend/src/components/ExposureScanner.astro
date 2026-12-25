@@ -1,6 +1,13 @@
 ---
 // Dual Lead Magnet: Live Domain Exposure Scan + Interactive AI/MCP & Edge Attack Simulator + 1-Click Integration
 const TRUST_API = import.meta.env.PUBLIC_TRUST_API || "https://trust-api.anviinnovate.com";
+const SDK_SNIPPET = `from openai import OpenAI
+
+client = OpenAI(
+    base_url="https://gateway.anviinnovate.com/v1",
+    api_key="ag_live_your_org_key",
+    default_headers={"X-Aegis-User-Roles": "support"}
+)`;
 ---
 <div class="scanner-card" id="exposure-scanner" data-trust-api={TRUST_API}>
   <div class="scanner-tabs" role="tablist" aria-label="Security Diagnostic Mode">
@@ -113,13 +120,7 @@ const TRUST_API = import.meta.env.PUBLIC_TRUST_API || "https://trust-api.anviinn
           <strong>1. AegisGate AI (2-Line Python SDK)</strong>
           <button type="button" class="copy-btn" data-copy="sdk-code">Copy</button>
         </div>
-        <pre id="sdk-code">from openai import OpenAI
-
-client = OpenAI(
-    base_url="https://gateway.anviinnovate.com/v1",
-    api_key="ag_live_your_org_key",
-    default_headers={"X-Aegis-User-Roles": "support"}
-)</pre>
+        <pre id="sdk-code" set:text={SDK_SNIPPET}></pre>
       </div>
       <div class="snippet-box">
         <div class="snippet-head">
