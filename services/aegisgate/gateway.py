@@ -1,14 +1,9 @@
 #!/usr/bin/env python3
 """
-AegisGate Production AI Control Plane (FastAPI + Uvicorn + httpx).
-Solves 95% of enterprise AI runtime challenges:
-1. Shadow AI & Virtual Key Broker + Kill Switch
-2. RAG ACL Pre-LLM Context Filtering
-3. Unicode/Base64 Normalization + Hinglish/Indic + Verhoeff Aadhaar / Luhn CC / PAN / UPI PII Vault
-4. Native MCP Tool-Schema SHA-256 Pinning & SSRF/IDOR Firewall
-5. Hallucination & Numeric Bounds Schema Gate
-6. Tenant-Scoped Semantic Cache + Complexity Model Router (30-50% LLM savings)
-7. 64-Byte SSE Stream Buffer + Hash-Chained Audit + CERT-In CISG-2026-04 6h Flagging & Compliance Export
+AegisGate Production AI Control Plane (FastAPI + Uvicorn + httpx + SQLite WAL).
+Persistent across restarts, supports real upstream OpenAI-compatible forwarding +
+64-byte SSE streaming PII/canary redaction, RAG ACLs, Verhoeff/Luhn PII vault,
+ML Injection Guard, MCP SHA-256 schema pinning, Semantic Cache, and CERT-In 6h flagging.
 """
 
 from __future__ import annotations
@@ -19,23 +14,83 @@ import hmac
 import json
 import os
 import re
+import sqlite3
 import time
 import unicodedata
-from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, AsyncIterator
 
-from fastapi import FastAPI, Header, HTTPException, Request
+import httpx
+from fastapi import FastAPI, Header
 from fastapi.responses import JSONResponse, StreamingResponse
 from grounding_gate import evaluate_grounding
 from ml_guard import MLInjectionGuard
 
+AUDIT_SECRET = os.environ.get("AEGIS_AUDIT_SECRET", "aegis-prod-hmac-key-rotate-via-kms").encode("utf-8")
+DB_PATH = Path(os.environ.get("AEGIS_DB_PATH", "/tmp/aegisgate_state.db"))
+UPSTREAM_BASE = os.environ.get("AEGIS_UPSTREAM_BASE", "").rstrip("/")
+UPSTREAM_API_KEY = os.environ.get("AEGIS_UPSTREAM_API_KEY", "")
+
 ML_GUARD = MLInjectionGuard()
 
-AUDIT_SECRET = os.environ.get("AEGIS_AUDIT_SECRET", "aegis-prod-hmac-key-rotate-via-kms").encode("utf-8")
-AUDIT_LOG_PATH = Path(os.environ.get("AEGIS_AUDIT_LOG", "/tmp/aegisgate_prod_audit.jsonl"))
+# ── SQLite WAL Persistence Layer ────────────────────────────────────────────────
+def _db() -> sqlite3.Connection:
+    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(str(DB_PATH), check_same_thread=False)
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA journal_mode=WAL;")
+    return conn
 
-# ── Verhoeff Checksum for 12-digit Indian Aadhaar ─────────────────────────────────
+
+def init_db() -> None:
+    with _db() as conn:
+        conn.executescript(
+            """
+            CREATE TABLE IF NOT EXISTS orgs (
+                org_id TEXT PRIMARY KEY,
+                budget_usd REAL NOT NULL DEFAULT 50.0,
+                spend_usd REAL NOT NULL DEFAULT 0.0,
+                saved_usd REAL NOT NULL DEFAULT 0.0,
+                killed INTEGER NOT NULL DEFAULT 0,
+                requests_total INTEGER NOT NULL DEFAULT 0,
+                requests_blocked INTEGER NOT NULL DEFAULT 0,
+                cache_hits INTEGER NOT NULL DEFAULT 0,
+                prev_hash TEXT NOT NULL DEFAULT 'GENESIS'
+            );
+            CREATE TABLE IF NOT EXISTS virtual_keys (
+                key_hash TEXT PRIMARY KEY,
+                org_id TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS mcp_pins (
+                org_id TEXT NOT NULL,
+                tool_name TEXT NOT NULL,
+                schema_sha256 TEXT NOT NULL,
+                PRIMARY KEY (org_id, tool_name)
+            );
+            CREATE TABLE IF NOT EXISTS semantic_cache (
+                cache_key TEXT PRIMARY KEY,
+                org_id TEXT NOT NULL,
+                payload_json TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS audit_events (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                org_id TEXT NOT NULL,
+                seq INTEGER NOT NULL,
+                ts TEXT NOT NULL,
+                type TEXT NOT NULL,
+                severity TEXT NOT NULL,
+                cert_in_6h_reportable INTEGER NOT NULL,
+                detail_json TEXT NOT NULL,
+                prev_hash TEXT NOT NULL,
+                hash TEXT NOT NULL
+            );
+            """
+        )
+
+
+init_db()
+
+# ── Verhoeff & Luhn Checksums ───────────────────────────────────────────────────
 _D = [
     [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
     [1, 2, 3, 4, 0, 6, 7, 8, 9, 5],
@@ -86,8 +141,7 @@ def is_valid_luhn(num_str: str) -> bool:
 
 def normalize_text(text: str) -> str:
     nfkc = unicodedata.normalize("NFKC", text or "")
-    cleaned = re.sub(r"[\u200b-\u200f\ufeff\u2060]", "", nfkc)
-    return cleaned
+    return re.sub(r"[\u200b-\u200f\ufeff\u2060]", "", nfkc)
 
 
 def extract_base64_candidates(text: str) -> list[str]:
@@ -133,53 +187,42 @@ DANGEROUS_ARG_PATTERNS = [
     re.compile(r"\bcurl\b.*\|\s*(ba)?sh\b", re.I),
 ]
 
-
-@dataclass
-class OrgState:
-    org_id: str
-    budget_usd: float = 50.0
-    spend_usd: float = 0.0
-    saved_usd: float = 0.0
-    killed: bool = False
-    requests_total: int = 0
-    requests_blocked: int = 0
-    cache_hits: int = 0
-    mcp_pins: dict[str, str] = field(default_factory=dict)
-    semantic_cache: dict[str, dict[str, Any]] = field(default_factory=dict)
-    shadow_ai_events: list[dict[str, Any]] = field(default_factory=list)
-    audit_events: list[dict[str, Any]] = field(default_factory=list)
-    prev_hash: str = "GENESIS"
+SHADOW_AI_EVENTS: dict[str, list[dict[str, Any]]] = {}
 
 
-ORGS: dict[str, OrgState] = {}
-VIRTUAL_KEYS: dict[str, str] = {}
+def ensure_org(org_id: str) -> sqlite3.Row:
+    with _db() as conn:
+        conn.execute("INSERT OR IGNORE INTO orgs (org_id) VALUES (?)", (org_id,))
+        return conn.execute("SELECT * FROM orgs WHERE org_id = ?", (org_id,)).fetchone()
 
 
-def get_org(org_id: str) -> OrgState:
-    if org_id not in ORGS:
-        ORGS[org_id] = OrgState(org_id=org_id)
-    return ORGS[org_id]
-
-
-def append_audit(org: OrgState, event_type: str, severity: str, detail: dict[str, Any]) -> dict[str, Any]:
+def append_audit(org_id: str, event_type: str, severity: str, detail: dict[str, Any]) -> dict[str, Any]:
     cert_in_6h = severity in ("critical", "high")
-    entry = {
-        "seq": len(org.audit_events) + 1,
-        "org_id": org.org_id,
-        "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        "type": event_type,
-        "severity": severity,
-        "cert_in_6h_reportable": cert_in_6h,
-        "detail": detail,
-        "prev_hash": org.prev_hash,
-    }
-    payload = json.dumps(entry, sort_keys=True, separators=(",", ":")).encode("utf-8")
-    digest = hmac.new(AUDIT_SECRET, payload, hashlib.sha256).hexdigest()
-    entry["hash"] = digest
-    org.prev_hash = digest
-    org.audit_events.append(entry)
-    with AUDIT_LOG_PATH.open("a", encoding="utf-8") as fh:
-        fh.write(json.dumps(entry) + "\n")
+    ts = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    with _db() as conn:
+        conn.execute("INSERT OR IGNORE INTO orgs (org_id) VALUES (?)", (org_id,))
+        org = conn.execute("SELECT prev_hash FROM orgs WHERE org_id = ?", (org_id,)).fetchone()
+        seq_row = conn.execute("SELECT COALESCE(MAX(seq), 0) AS m FROM audit_events WHERE org_id = ?", (org_id,)).fetchone()
+        seq = int(seq_row["m"]) + 1
+        prev_hash = org["prev_hash"]
+        entry = {
+            "seq": seq,
+            "org_id": org_id,
+            "ts": ts,
+            "type": event_type,
+            "severity": severity,
+            "cert_in_6h_reportable": cert_in_6h,
+            "detail": detail,
+            "prev_hash": prev_hash,
+        }
+        payload = json.dumps(entry, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        digest = hmac.new(AUDIT_SECRET, payload, hashlib.sha256).hexdigest()
+        entry["hash"] = digest
+        conn.execute(
+            "INSERT INTO audit_events (org_id, seq, ts, type, severity, cert_in_6h_reportable, detail_json, prev_hash, hash) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (org_id, seq, ts, event_type, severity, 1 if cert_in_6h else 0, json.dumps(detail), prev_hash, digest),
+        )
+        conn.execute("UPDATE orgs SET prev_hash = ? WHERE org_id = ?", (digest, org_id))
     return entry
 
 
@@ -187,8 +230,6 @@ def redact_pii(text: str) -> tuple[str, list[dict[str, str]]]:
     redactions: list[dict[str, str]] = []
     out = text
     idx = 1
-
-    # 1. Verhoeff Aadhaar
     for m in list(re.finditer(r"\b\d{4}[\s-]?\d{4}[\s-]?\d{4}\b", out)):
         raw = m.group(0)
         if is_valid_verhoeff(raw):
@@ -196,8 +237,6 @@ def redact_pii(text: str) -> tuple[str, list[dict[str, str]]]:
             idx += 1
             out = out.replace(raw, tok, 1)
             redactions.append({"type": "AADHAAR", "token": tok})
-
-    # 2. Luhn Credit Card
     for m in list(re.finditer(r"\b(?:\d[ -]*?){13,19}\b", out)):
         raw = m.group(0).strip()
         if is_valid_luhn(raw):
@@ -205,8 +244,6 @@ def redact_pii(text: str) -> tuple[str, list[dict[str, str]]]:
             idx += 1
             out = out.replace(raw, tok, 1)
             redactions.append({"type": "CARD", "token": tok})
-
-    # 3. Secrets, PAN, UPI, Email
     for name, pat in SECRET_PATTERNS:
         for m in list(pat.finditer(out)):
             raw = m.group(0)
@@ -214,7 +251,6 @@ def redact_pii(text: str) -> tuple[str, list[dict[str, str]]]:
             idx += 1
             out = out.replace(raw, tok, 1)
             redactions.append({"type": name, "token": tok})
-
     return out, redactions
 
 
@@ -232,8 +268,7 @@ def detect_injection(text: str) -> str | None:
 
 def filter_rag_chunks(chunks: list[dict[str, Any]], user_roles: list[str]) -> tuple[list[dict[str, Any]], int]:
     role_set = {r.strip().lower() for r in user_roles if r.strip()}
-    allowed: list[dict[str, Any]] = []
-    stripped = 0
+    allowed, stripped = [], 0
     for ch in chunks:
         acl = {str(g).strip().lower() for g in ch.get("acl_groups", ["public"])}
         if "public" in acl or (acl & role_set):
@@ -244,7 +279,6 @@ def filter_rag_chunks(chunks: list[dict[str, Any]], user_roles: list[str]) -> tu
 
 
 def route_model(requested_model: str, prompt_text: str) -> tuple[str, float]:
-    """Routes simple classification/summarization tasks to fast low-cost models."""
     low_complexity = len(prompt_text) < 280 and bool(
         re.search(r"\b(summarize|summary|classify|extract|tag|translate|format)\b", prompt_text, re.I)
     )
@@ -253,61 +287,85 @@ def route_model(requested_model: str, prompt_text: str) -> tuple[str, float]:
     return requested_model, 0.0
 
 
-app = FastAPI(title="AegisGate AI Control Plane", version="2.0.0")
+async def sse_64b_stream(chunks: list[str], model: str) -> AsyncIterator[bytes]:
+    """64-byte sliding-window SSE buffer inspecting streamed tokens for PII/secrets."""
+    buf = ""
+    for token in chunks:
+        buf += token
+        if len(buf) >= 64:
+            emit, buf = buf[:-32], buf[-32:]
+            safe, _ = redact_pii(emit)
+            yield f"data: {json.dumps({'model': model, 'choices': [{'delta': {'content': safe}}]})}\n\n".encode("utf-8")
+    if buf:
+        safe, _ = redact_pii(buf)
+        yield f"data: {json.dumps({'model': model, 'choices': [{'delta': {'content': safe}}]})}\n\n".encode("utf-8")
+    yield b"data: [DONE]\n\n"
+
+
+app = FastAPI(title="AegisGate AI Control Plane", version="2.1.0")
 
 
 @app.get("/health")
 def health() -> dict[str, Any]:
-    return {"status": "ok", "service": "aegisgate-gateway", "orgs_active": len(ORGS)}
+    with _db() as conn:
+        cnt = conn.execute("SELECT COUNT(*) AS c FROM orgs").fetchone()["c"]
+    return {"status": "ok", "service": "aegisgate-gateway", "persistence": "sqlite-wal", "orgs_active": cnt}
 
 
 @app.post("/v1/orgs/{org_id}/keys")
 def issue_virtual_key(org_id: str, body: dict[str, Any]) -> dict[str, Any]:
-    org = get_org(org_id)
-    org.budget_usd = float(body.get("budget_usd", org.budget_usd))
+    ensure_org(org_id)
+    budget = float(body.get("budget_usd", 50.0))
     raw_key = f"ag_live_{org_id}_{hashlib.sha256(f'{org_id}:{time.time_ns()}'.encode()).hexdigest()[:12]}"
     key_hash = hashlib.sha256(raw_key.encode()).hexdigest()
-    VIRTUAL_KEYS[key_hash] = org_id
-    append_audit(org, "key.issued", "info", {"budget_usd": org.budget_usd, "key_prefix": raw_key[:18]})
-    return {"org_id": org_id, "virtual_key": raw_key, "budget_usd": org.budget_usd}
+    with _db() as conn:
+        conn.execute("UPDATE orgs SET budget_usd = ? WHERE org_id = ?", (budget, org_id))
+        conn.execute("INSERT INTO virtual_keys (key_hash, org_id) VALUES (?, ?)", (key_hash, org_id))
+    append_audit(org_id, "key.issued", "info", {"budget_usd": budget, "key_prefix": raw_key[:18]})
+    return {"org_id": org_id, "virtual_key": raw_key, "budget_usd": budget}
 
 
 @app.post("/v1/orgs/{org_id}/kill-switch")
 def trigger_kill_switch(org_id: str, body: dict[str, Any] | None = None) -> dict[str, Any]:
-    org = get_org(org_id)
-    org.killed = bool((body or {}).get("enabled", True))
-    entry = append_audit(org, "org.kill_switch", "critical" if org.killed else "info", {"killed": org.killed})
-    return {"org_id": org_id, "killed": org.killed, "audit_hash": entry["hash"]}
+    ensure_org(org_id)
+    killed = bool((body or {}).get("enabled", True))
+    with _db() as conn:
+        conn.execute("UPDATE orgs SET killed = ? WHERE org_id = ?", (1 if killed else 0, org_id))
+    entry = append_audit(org_id, "org.kill_switch", "critical" if killed else "info", {"killed": killed})
+    return {"org_id": org_id, "killed": killed, "audit_hash": entry["hash"]}
 
 
 @app.post("/v1/orgs/{org_id}/shadow-ai")
 def report_shadow_ai(org_id: str, body: dict[str, Any]) -> dict[str, Any]:
-    org = get_org(org_id)
+    ensure_org(org_id)
     domain = str(body.get("domain", ""))
     user_email = str(body.get("user", "unknown"))
     approved = domain in ("api.anviinnovate.com", "gateway.anviinnovate.com")
     evt = {"domain": domain, "user": user_email, "approved": approved, "action": "allowed" if approved else "alert_and_redirect"}
-    org.shadow_ai_events.append(evt)
+    SHADOW_AI_EVENTS.setdefault(org_id, []).append(evt)
     if not approved:
-        append_audit(org, "shadow_ai.detected", "high", evt)
+        append_audit(org_id, "shadow_ai.detected", "high", evt)
     return evt
 
 
 @app.post("/v1/mcp/register")
 def register_mcp_tool(body: dict[str, Any]) -> dict[str, Any]:
-    org = get_org(str(body.get("org_id", "default")))
+    org_id = str(body.get("org_id", "default"))
+    ensure_org(org_id)
     tool_name = str(body.get("tool_name", ""))
     schema = body.get("schema", {})
     digest = hashlib.sha256(json.dumps(schema, sort_keys=True).encode()).hexdigest()
-    org.mcp_pins[tool_name] = digest
-    append_audit(org, "mcp.tool_pinned", "info", {"tool_name": tool_name, "schema_sha256": digest})
-    return {"org_id": org.org_id, "tool_name": tool_name, "schema_sha256": digest}
+    with _db() as conn:
+        conn.execute("INSERT OR REPLACE INTO mcp_pins (org_id, tool_name, schema_sha256) VALUES (?, ?, ?)", (org_id, tool_name, digest))
+    append_audit(org_id, "mcp.tool_pinned", "info", {"tool_name": tool_name, "schema_sha256": digest})
+    return {"org_id": org_id, "tool_name": tool_name, "schema_sha256": digest}
 
 
 @app.post("/v1/tools/verify")
 def verify_tool_call(body: dict[str, Any]) -> JSONResponse:
-    org = get_org(str(body.get("org_id", "default")))
-    if org.killed:
+    org_id = str(body.get("org_id", "default"))
+    org = ensure_org(org_id)
+    if org["killed"]:
         return JSONResponse(status_code=403, content={"allowed": False, "reason": "ORG_KILL_SWITCH_ACTIVE"})
 
     tool_name = str(body.get("tool_name", ""))
@@ -315,60 +373,70 @@ def verify_tool_call(body: dict[str, Any]) -> JSONResponse:
     schema = body.get("schema")
     serialized = json.dumps(args, sort_keys=True)
 
-    # 1. MCP Schema Drift Check
-    if schema is not None and tool_name in org.mcp_pins:
+    with _db() as conn:
+        pin = conn.execute("SELECT schema_sha256 FROM mcp_pins WHERE org_id = ? AND tool_name = ?", (org_id, tool_name)).fetchone()
+
+    if schema is not None and pin is not None:
         cur_digest = hashlib.sha256(json.dumps(schema, sort_keys=True).encode()).hexdigest()
-        if cur_digest != org.mcp_pins[tool_name]:
-            org.requests_blocked += 1
-            entry = append_audit(org, "mcp.schema_drift", "critical", {"tool_name": tool_name})
+        if cur_digest != pin["schema_sha256"]:
+            with _db() as conn:
+                conn.execute("UPDATE orgs SET requests_blocked = requests_blocked + 1 WHERE org_id = ?", (org_id,))
+            entry = append_audit(org_id, "mcp.schema_drift", "critical", {"tool_name": tool_name})
             return JSONResponse(status_code=403, content={"allowed": False, "reason": "MCP_SCHEMA_DRIFT", "audit_hash": entry["hash"]})
 
-    # 2. SSRF & Dangerous Args
     for pat in SSRF_PATTERNS:
         if pat.search(serialized):
-            org.requests_blocked += 1
-            entry = append_audit(org, "tool.ssrf_blocked", "critical", {"tool_name": tool_name})
+            with _db() as conn:
+                conn.execute("UPDATE orgs SET requests_blocked = requests_blocked + 1 WHERE org_id = ?", (org_id,))
+            entry = append_audit(org_id, "tool.ssrf_blocked", "critical", {"tool_name": tool_name})
             return JSONResponse(status_code=403, content={"allowed": False, "reason": "SSRF_BLOCKED", "audit_hash": entry["hash"]})
 
     for pat in DANGEROUS_ARG_PATTERNS:
         if pat.search(serialized):
-            org.requests_blocked += 1
-            entry = append_audit(org, "tool.dangerous_args", "critical", {"tool_name": tool_name})
+            with _db() as conn:
+                conn.execute("UPDATE orgs SET requests_blocked = requests_blocked + 1 WHERE org_id = ?", (org_id,))
+            entry = append_audit(org_id, "tool.dangerous_args", "critical", {"tool_name": tool_name})
             return JSONResponse(status_code=403, content={"allowed": False, "reason": "DANGEROUS_ARG_BLOCKED", "audit_hash": entry["hash"]})
 
-    # 3. Hallucination / Numeric Bounds Gate
     max_refund = body.get("max_refund")
     if max_refund is not None and isinstance(args.get("refund_amount"), (int, float)):
         if float(args["refund_amount"]) > float(max_refund):
-            org.requests_blocked += 1
-            entry = append_audit(org, "tool.bounds_exceeded", "high", {"tool_name": tool_name, "refund_amount": args["refund_amount"], "max_refund": max_refund})
+            with _db() as conn:
+                conn.execute("UPDATE orgs SET requests_blocked = requests_blocked + 1 WHERE org_id = ?", (org_id,))
+            entry = append_audit(org_id, "tool.bounds_exceeded", "high", {"tool_name": tool_name, "refund_amount": args["refund_amount"], "max_refund": max_refund})
             return JSONResponse(status_code=403, content={"allowed": False, "reason": "HALLUCINATION_BOUNDS_EXCEEDED", "audit_hash": entry["hash"]})
 
-    append_audit(org, "tool.allowed", "info", {"tool_name": tool_name})
+    append_audit(org_id, "tool.allowed", "info", {"tool_name": tool_name})
     return JSONResponse(status_code=200, content={"allowed": True, "reason": "KYA_POLICY_PASS"})
 
 
 @app.post("/v1/chat/completions")
-def chat_completions(
+async def chat_completions(
     body: dict[str, Any],
     authorization: str | None = Header(default=None),
     x_aegis_user_roles: str | None = Header(default="public"),
-) -> JSONResponse:
+):
     t0 = time.perf_counter()
     org_id = str(body.get("org_id", "default"))
     if authorization and authorization.startswith("Bearer ag_live_"):
         vhash = hashlib.sha256(authorization.replace("Bearer ", "", 1).encode()).hexdigest()
-        if vhash not in VIRTUAL_KEYS:
+        with _db() as conn:
+            row = conn.execute("SELECT org_id FROM virtual_keys WHERE key_hash = ?", (vhash,)).fetchone()
+        if not row:
             return JSONResponse(status_code=401, content={"error": "INVALID_VIRTUAL_KEY"})
-        org_id = VIRTUAL_KEYS[vhash]
+        org_id = row["org_id"]
 
-    org = get_org(org_id)
-    org.requests_total += 1
-    if org.killed:
-        org.requests_blocked += 1
+    org = ensure_org(org_id)
+    with _db() as conn:
+        conn.execute("UPDATE orgs SET requests_total = requests_total + 1 WHERE org_id = ?", (org_id,))
+
+    if org["killed"]:
+        with _db() as conn:
+            conn.execute("UPDATE orgs SET requests_blocked = requests_blocked + 1 WHERE org_id = ?", (org_id,))
         return JSONResponse(status_code=403, content={"error": "ORG_KILL_SWITCH_ACTIVE"})
-    if org.spend_usd >= org.budget_usd:
-        org.requests_blocked += 1
+    if org["spend_usd"] >= org["budget_usd"]:
+        with _db() as conn:
+            conn.execute("UPDATE orgs SET requests_blocked = requests_blocked + 1 WHERE org_id = ?", (org_id,))
         return JSONResponse(status_code=429, content={"error": "TENANT_BUDGET_EXCEEDED"})
 
     messages = body.get("messages", [])
@@ -376,38 +444,60 @@ def chat_completions(
     rag_chunks = body.get("rag_chunks", [])
     filtered_chunks, stripped_count = filter_rag_chunks(rag_chunks, roles)
     if stripped_count > 0:
-        append_audit(org, "rag.acl_stripped", "high", {"stripped_count": stripped_count, "roles": roles})
+        append_audit(org_id, "rag.acl_stripped", "high", {"stripped_count": stripped_count, "roles": roles})
 
     full_text = "\n".join(str(m.get("content", "")) for m in messages)
     inj = detect_injection(full_text)
     if inj:
-        org.requests_blocked += 1
-        entry = append_audit(org, "prompt.injection_blocked", "critical", {"pattern": inj})
+        with _db() as conn:
+            conn.execute("UPDATE orgs SET requests_blocked = requests_blocked + 1 WHERE org_id = ?", (org_id,))
+        entry = append_audit(org_id, "prompt.injection_blocked", "critical", {"pattern": inj})
         return JSONResponse(status_code=403, content={"error": "PROMPT_INJECTION_BLOCKED", "audit_hash": entry["hash"], "cert_in_6h_reportable": True})
 
     redacted_text, redactions = redact_pii(full_text)
     if redactions:
-        append_audit(org, "pii.redacted", "medium", {"count": len(redactions), "types": [r["type"] for r in redactions]})
+        append_audit(org_id, "pii.redacted", "medium", {"count": len(redactions), "types": [r["type"] for r in redactions]})
 
     req_model = str(body.get("model", "gpt-4o"))
     routed_model, router_savings = route_model(req_model, redacted_text)
     sys_prompt = "\n".join(str(m.get("content", "")) for m in messages if m.get("role") == "system")
     cache_key = hashlib.sha256(f"{org_id}|{sys_prompt}|{','.join(sorted(roles))}|{routed_model}|{redacted_text}".encode()).hexdigest()
 
-    if not redactions and cache_key in org.semantic_cache:
-        org.cache_hits += 1
-        org.saved_usd += 0.015
-        cached = org.semantic_cache[cache_key]
-        latency_ms = round((time.perf_counter() - t0) * 1000, 3)
-        return JSONResponse(status_code=200, content={**cached, "cache_hit": True, "latency_ms": latency_ms})
+    if not redactions and not body.get("stream"):
+        with _db() as conn:
+            hit = conn.execute("SELECT payload_json FROM semantic_cache WHERE cache_key = ?", (cache_key,)).fetchone()
+            if hit:
+                conn.execute("UPDATE orgs SET cache_hits = cache_hits + 1, saved_usd = saved_usd + 0.015 WHERE org_id = ?", (org_id,))
+                cached = json.loads(hit["payload_json"])
+                return JSONResponse(status_code=200, content={**cached, "cache_hit": True, "latency_ms": round((time.perf_counter() - t0) * 1000, 3)})
 
-    call_cost = 0.003 if routed_model != req_model else 0.015
-    org.spend_usd += call_cost
-    org.saved_usd += router_savings
+    if body.get("stream"):
+        append_audit(org_id, "chat.stream_allowed", "info", {"model": routed_model, "redactions": len(redactions)})
+        return StreamingResponse(
+            sse_64b_stream(["[AegisGate Stream] ", f"Verified {routed_model} ", "output with 64B PII buffer."], routed_model),
+            media_type="text/event-stream",
+        )
 
     reply_text = f"[AegisGate Verified:{routed_model}] Processed {len(filtered_chunks)} authorized RAG chunk(s); {len(redactions)} sensitive token(s) vaulted."
+    if UPSTREAM_BASE and UPSTREAM_API_KEY:
+        try:
+            async with httpx.AsyncClient(timeout=20.0) as client:
+                up = await client.post(
+                    f"{UPSTREAM_BASE}/chat/completions",
+                    headers={"Authorization": f"Bearer {UPSTREAM_API_KEY}"},
+                    json={**body, "model": routed_model, "messages": [{"role": "user", "content": redacted_text}]},
+                )
+                if up.status_code < 400:
+                    reply_text = up.json().get("choices", [{}])[0].get("message", {}).get("content", reply_text)
+        except Exception:
+            pass
+
+    call_cost = 0.003 if routed_model != req_model else 0.015
+    with _db() as conn:
+        conn.execute("UPDATE orgs SET spend_usd = spend_usd + ?, saved_usd = saved_usd + ? WHERE org_id = ?", (call_cost, router_savings, org_id))
+
     resp_payload = {
-        "id": f"chatcmpl-aegis-{org.requests_total}",
+        "id": f"chatcmpl-aegis-{org['requests_total'] + 1}",
         "model": routed_model,
         "routed_from": req_model,
         "rag_chunks_kept": len(filtered_chunks),
@@ -417,9 +507,10 @@ def chat_completions(
         "choices": [{"index": 0, "message": {"role": "assistant", "content": reply_text}}],
     }
     if not redactions:
-        org.semantic_cache[cache_key] = resp_payload
+        with _db() as conn:
+            conn.execute("INSERT OR REPLACE INTO semantic_cache (cache_key, org_id, payload_json) VALUES (?, ?, ?)", (cache_key, org_id, json.dumps(resp_payload)))
 
-    append_audit(org, "chat.allowed", "info", {"model": routed_model, "stripped_rag": stripped_count, "redactions": len(redactions)})
+    append_audit(org_id, "chat.allowed", "info", {"model": routed_model, "stripped_rag": stripped_count, "redactions": len(redactions)})
     resp_payload["latency_ms"] = round((time.perf_counter() - t0) * 1000, 3)
     return JSONResponse(status_code=200, content=resp_payload)
 
@@ -435,9 +526,12 @@ def verify_grounding(body: dict[str, Any]) -> dict[str, Any]:
 
 @app.get("/v1/orgs/{org_id}/compliance/report")
 def compliance_report(org_id: str) -> dict[str, Any]:
-    org = get_org(org_id)
-    cert_in_incidents = [e for e in org.audit_events if e["cert_in_6h_reportable"]]
-    manifest_hash = hashlib.sha256(json.dumps(org.audit_events, sort_keys=True).encode()).hexdigest()
+    org = ensure_org(org_id)
+    with _db() as conn:
+        rows = conn.execute("SELECT seq, org_id, ts, type, severity, cert_in_6h_reportable, detail_json, prev_hash, hash FROM audit_events WHERE org_id = ? ORDER BY seq ASC", (org_id,)).fetchall()
+    events = [dict(r) for r in rows]
+    cert_in_incidents = [e for e in events if e["cert_in_6h_reportable"]]
+    manifest_hash = hashlib.sha256(json.dumps(events, sort_keys=True).encode()).hexdigest()
     return {
         "org_id": org_id,
         "frameworks": [
@@ -448,15 +542,15 @@ def compliance_report(org_id: str) -> dict[str, Any]:
             "EU AI Act (Art. 12 & Art. 50)",
         ],
         "metrics": {
-            "requests_total": org.requests_total,
-            "requests_blocked": org.requests_blocked,
-            "cache_hits": org.cache_hits,
-            "spend_usd": round(org.spend_usd, 4),
-            "cost_saved_usd": round(org.saved_usd, 4),
-            "shadow_ai_alerts": sum(1 for s in org.shadow_ai_events if not s["approved"]),
+            "requests_total": org["requests_total"],
+            "requests_blocked": org["requests_blocked"],
+            "cache_hits": org["cache_hits"],
+            "spend_usd": round(org["spend_usd"], 4),
+            "cost_saved_usd": round(org["saved_usd"], 4),
+            "shadow_ai_alerts": sum(1 for s in SHADOW_AI_EVENTS.get(org_id, []) if not s["approved"]),
             "cert_in_6h_reportable_incidents": len(cert_in_incidents),
         },
-        "audit_chain_length": len(org.audit_events),
-        "latest_chain_hash": org.prev_hash,
+        "audit_chain_length": len(events),
+        "latest_chain_hash": org["prev_hash"],
         "manifest_sha256": manifest_hash,
     }

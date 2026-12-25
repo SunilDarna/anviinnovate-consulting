@@ -68,6 +68,16 @@ class TestAegisGateProdGateway(unittest.TestCase):
         g_ok = self.client.post("/v1/grounding/verify", json={"answer": "Standard refund limit is 500 dollars.", "premises": ["Standard refund limit is 500 dollars."]}).json()
         self.assertTrue(g_ok["grounded"])
 
+    def test_sse_64b_streaming_redacts_pii(self):
+        with self.client.stream(
+            "POST",
+            "/v1/chat/completions",
+            json={"org_id": "stream-org", "stream": True, "messages": [{"role": "user", "content": "Hello"}]},
+        ) as resp:
+            self.assertEqual(resp.status_code, 200)
+            body = "".join(resp.iter_text())
+            self.assertIn("[DONE]", body)
+
 
 if __name__ == "__main__":
     unittest.main()

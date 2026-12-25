@@ -270,6 +270,20 @@ export const pvRoutes = [
     if (/\b(urgent|immediately|wire|bank\s*(change|detail|account)|beneficiary|remit|updated\s+invoice)\b/i.test(`${subject} ${text}`)) signals.push("BEC_URGENCY_OR_BANK_CHANGE");
     if (/\b(ceo|cfo|founder|director|managing)\b/i.test(`${subject} ${text}`) && /\b(confidential|today|asap|secret)\b/i.test(text)) signals.push("EXEC_IMPERSONATION_PRESSURE");
     if (amount >= (org.settings?.approvalThreshold ?? 50000)) signals.push("HIGH_VALUE_THRESHOLD");
+    if (/\b(spf=fail|dkim=fail|dmarc=fail)\b/i.test(String(b.authResults || ""))) signals.push("EMAIL_AUTH_FAILED");
+
+    // Live RDAP domain-age check (< 30 days = newly registered lookalike / burner domain)
+    const senderDomain = sender.split("@")[1] || "";
+    if (senderDomain) {
+      try {
+        const rdap = await fetch(`https://rdap.org/domain/${encodeURIComponent(senderDomain)}`, { signal: AbortSignal.timeout(2500) });
+        if (rdap.ok) {
+          const info = await rdap.json();
+          const reg = (info.events || []).find((e) => e.eventAction === "registration")?.eventDate;
+          if (reg && (Date.now() - Date.parse(reg)) < 30 * 86400 * 1000) signals.push("NEWLY_REGISTERED_DOMAIN_<30D");
+        }
+      } catch {}
+    }
 
     const id = randomId(9);
     const status = signals.length > 0 ? "held_for_approval" : "logged";
