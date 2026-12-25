@@ -1,0 +1,14 @@
+services:
+  aegisgate:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      - AEGIS_AUDIT_SECRET=${AEGIS_AUDIT_SECRET:-change-me-in-production}
+      - AEGIS_AUDIT_LOG=/data/aegisgate_prod_audit.jsonl
+    volumes:
+      - aegis_audit:/data
+    restart: unless-stopped
+
+volumes:
+  aegis_audit:
