@@ -5,7 +5,7 @@ export const company = {
   email: "hello@anviinnovate.com",
   securityEmail: "hello@anviinnovate.com", // TODO: create security@anviinnovate.com in Zoho and switch
   phone: null,                              // e.g. "+91 90000 00000" — hidden until set
-  office: "SSV's Emperia, Miyapur, Hyderabad 500090, Telangana, India",
+  office: "Hyderabad, Telangana, India",
   registration: "Udyam-registered MSME, India",
   replySla: "1 business day",
   incidentSla: "same business day",
